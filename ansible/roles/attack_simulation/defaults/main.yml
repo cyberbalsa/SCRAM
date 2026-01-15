@@ -1,0 +1,25 @@
+# ansible/roles/attack_simulation/defaults/main.yml
+---
+attack_sim_install_dir: /opt/attack-sim
+attack_sim_venv_dir: "{{ attack_sim_install_dir }}/venv"
+
+# Low-privilege user for attacks
+attack_sim_low_priv_user: jsmith
+attack_sim_low_priv_pass: "Summer2024!"
+
+# Service account (for privilege escalation scenarios)
+attack_sim_service_user: svc_backup
+attack_sim_service_pass: "BackupPass123!"
+
+# OT domain low-priv user
+attack_sim_ot_low_priv_user: osmith
+attack_sim_ot_low_priv_pass: "OTPass2024!"
+
+# Python packages to install
+attack_sim_pip_packages:
+  - impacket
+  - certipy-ad
+  - bloodhound
+  - pypykatz
+  - textual
+  - pyyaml
