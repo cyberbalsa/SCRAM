@@ -1,0 +1,22 @@
+---
+# File server configuration for ESN-MR-HIST01
+smb_shares:
+  - name: PlantDocs
+    content_source: PlantDocs
+    full_access:
+      - "Domain Admins"
+      - "Plant Managers"
+    read_access:
+      - "Domain Users"
+    randomize_timestamps: true
+
+  - name: Engineering
+    content_source: Engineering
+    full_access:
+      - "Domain Admins"
+      - "Plant Engineers"
+    read_access:
+      - "Engineering Staff"
+    randomize_timestamps: true
+
+site_name: mohawk_ridge

@@ -1,0 +1,32 @@
+---
+# File server configuration for ESN-HQ-FS01
+smb_shares:
+  - name: Corporate
+    content_source: Corporate
+    full_access:
+      - "Domain Admins"
+    read_access:
+      - "Domain Users"
+    randomize_timestamps: true
+
+  - name: IT
+    content_source: IT
+    full_access:
+      - "Domain Admins"
+      - "IT Admins"
+    read_access:
+      - "IT Staff"
+    randomize_timestamps: true
+
+  - name: Public
+    content_source: Public
+    full_access:
+      - "Domain Users"
+    read_access:
+      - "Everyone"
+    randomize_timestamps: true
+
+site_name: corporate
+
+share_public_paths:
+  - "Public"
