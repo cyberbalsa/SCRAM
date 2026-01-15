@@ -1,0 +1,20 @@
+---
+# Unconstrained delegation hosts (dangerous - captures all tickets)
+# unconstrained_delegation_hosts:
+#   - ESN-HQ-FS01
+
+# Constrained delegation (can impersonate to specific SPNs)
+# constrained_delegation:
+#   - computer: ESN-HQ-WS01
+#     spns:
+#       - "cifs/ESN-HQ-DC01.esn.local"
+#       - "cifs/ESN-HQ-DC02.esn.local"
+
+# Resource-based constrained delegation
+# rbcd_delegation:
+#   - target: ESN-HQ-DC01
+#     allowed: ESN-HQ-WS01
+
+unconstrained_delegation_hosts: []
+constrained_delegation: []
+rbcd_delegation: []

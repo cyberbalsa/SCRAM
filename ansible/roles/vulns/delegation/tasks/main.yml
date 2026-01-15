@@ -1,0 +1,73 @@
+---
+- name: Configure unconstrained delegation on computers
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$ComputerName
+      )
+      try {
+        $computer = Get-ADComputer -Identity $ComputerName -Properties TrustedForDelegation
+        if (-not $computer.TrustedForDelegation) {
+          Set-ADComputer -Identity $ComputerName -TrustedForDelegation $true
+          $Ansible.Changed = $true
+        } else {
+          $Ansible.Changed = $false
+        }
+      } catch {
+        Write-Error "Failed to set unconstrained delegation: $_"
+        exit 1
+      }
+    parameters:
+      ComputerName: "{{ item }}"
+  loop: "{{ unconstrained_delegation_hosts }}"
+  when: unconstrained_delegation_hosts is defined
+
+- name: Configure constrained delegation on computers
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$ComputerName,
+        [String[]]$SPNs
+      )
+      try {
+        Set-ADComputer -Identity $ComputerName `
+          -TrustedForDelegation $false `
+          -Add @{'msDS-AllowedToDelegateTo'=$SPNs}
+        $Ansible.Changed = $true
+      } catch {
+        if ($_.Exception.Message -like "*already exists*") {
+          $Ansible.Changed = $false
+        } else {
+          Write-Error "Failed to set constrained delegation: $_"
+          exit 1
+        }
+      }
+    parameters:
+      ComputerName: "{{ item.computer }}"
+      SPNs: "{{ item.spns }}"
+  loop: "{{ constrained_delegation }}"
+  when: constrained_delegation is defined
+
+- name: Configure resource-based constrained delegation
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$TargetComputer,
+        [String]$AllowedComputer
+      )
+      try {
+        $allowedPrincipal = Get-ADComputer -Identity $AllowedComputer
+        Set-ADComputer -Identity $TargetComputer -PrincipalsAllowedToDelegateToAccount $allowedPrincipal
+        $Ansible.Changed = $true
+      } catch {
+        Write-Error "Failed to set RBCD: $_"
+        exit 1
+      }
+    parameters:
+      TargetComputer: "{{ item.target }}"
+      AllowedComputer: "{{ item.allowed }}"
+  loop: "{{ rbcd_delegation }}"
+  when: rbcd_delegation is defined
