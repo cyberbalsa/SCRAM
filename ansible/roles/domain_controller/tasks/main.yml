@@ -1,4 +1,12 @@
 ---
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - domain_name is defined
+      - domain_netbios is defined
+      - vault_safe_mode_pass is defined
+    fail_msg: "Required variables domain_name, domain_netbios, and vault_safe_mode_pass must be defined"
+
 - name: Install AD-Domain-Services feature
   ansible.windows.win_feature:
     name: AD-Domain-Services
@@ -22,11 +30,7 @@
     domain_mode: "{{ domain_mode | default('WinThreshold') }}"
     reboot: true
   register: domain_creation
-
-- name: Reboot after domain creation
-  ansible.windows.win_reboot:
-    reboot_timeout: 600
-  when: domain_creation.reboot_required | default(false)
+  notify: Reboot Windows
 
 - name: Wait for AD services
   ansible.windows.win_shell: |
@@ -41,10 +45,16 @@
       }
     }
     exit 1
+  register: ad_wait_result
   retries: 3
   delay: 30
+  until: ad_wait_result.rc == 0
+  failed_when: ad_wait_result.rc != 0
 
 - name: Configure DNS forwarders
   ansible.windows.win_shell: |
-    Set-DnsServerForwarder -IPAddress @({{ dns_forwarders | map('regex_replace', '^(.*)$', '"\\1"') | join(',') }}) -PassThru
-  when: dns_forwarders is defined
+    $forwarders = @({{ dns_forwarders | map('quote') | join(',') }})
+    Set-DnsServerForwarder -IPAddress $forwarders -PassThru
+  when: dns_forwarders is defined and dns_forwarders | length > 0
+  register: dns_result
+  changed_when: dns_result.rc == 0
