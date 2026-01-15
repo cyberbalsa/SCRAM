@@ -1,0 +1,60 @@
+EMPIRE STATE NUCLEAR - FINANCE DEPARTMENT
+Corporate File Share Contents - Generated 2026-01-15 02:19:09
+======================================================================
+
+Total Documents Created: 50
+
+ 1. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/AP_Aging_Report_Nov2024.xlsx
+ 2. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/Vendor_Payment_Schedule.xlsx
+ 3. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/Invoice_Processing_Procedures.docx
+ 4. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/AP_Month_End_Checklist.docx
+ 5. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/Wire_Transfer_Requests_2024.xlsx
+ 6. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/Recurring_Payments.xlsx
+ 7. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/AP_Approval_Matrix.docx
+ 8. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AP/Payment_Terms_Reference.docx
+ 9. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/AR_Aging_Report_Nov2024.xlsx
+10. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/Customer_Account_Summary.xlsx
+11. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/Collections_Procedures.docx
+12. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/Bad_Debt_Write_Offs_2024.xlsx
+13. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/Billing_Schedule.xlsx
+14. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/AR/Revenue_Recognition_Policy.docx
+15. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2024/Budget_FY2024_Master.xlsx
+16. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2024/Department_Budgets_2024.xlsx
+17. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2024/Capital_Expenditure_Plan_2024.xlsx
+18. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2024/Budget_vs_Actual_Q3_2024.xlsx
+19. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2024/Budget_Variance_Analysis.docx
+20. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2023/Budget_FY2023_Final.xlsx
+21. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2023/Year_End_Analysis_2023.docx
+22. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2023/Budget_vs_Actual_2023.xlsx
+23. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL/Budget_FY2022.xlsx
+24. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL/Notes_from_CFO.docx
+25. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL (2)/Budget_FY2022_REVISED.xlsx
+26. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL (2)/Dont_Use_This_Version.txt
+27. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL USE THIS ONE/Budget_FY2022_APPROVED.xlsx
+28. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL USE THIS ONE/THIS_IS_THE_RIGHT_ONE.txt
+29. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Budgets/FY2022 FINAL USE THIS ONE/CFO_Approval_Email.txt
+30. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Internal_Audit_Report_2024.docx
+31. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/External_Audit_Prep_Checklist.docx
+32. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/SOX_Compliance_Matrix.xlsx
+33. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Audit_Findings_2023.docx
+34. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Remediation_Tracker.xlsx
+35. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Control_Testing_Results.xlsx
+36. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Audit_Schedule_2024.xlsx
+37. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Audits/Auditor_Information_Requests.docx
+38. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Vendor_Contracts_Summary.xlsx
+39. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Contract_Renewal_Tracker.xlsx
+40. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Approved_Vendors_List.xlsx
+41. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Vendor_Insurance_Certificates.docx
+42. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Contract_Template.docx
+43. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Flowserve_Contract_2024.docx
+44. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/ABB_Service_Agreement.docx
+45. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Vendor Contracts/Siemens_Support_Contract.docx
+46. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Credit Card Receipts/Credit_Card_Reconciliation.xlsx
+47. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Credit Card Receipts/Corporate_Card_Policy.docx
+48. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Credit Card Receipts/Expense_Report_Template.xlsx
+49. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Credit Card Receipts/Cardholder_Agreement.docx
+50. /root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/corporate/Corporate/Finance/Credit Card Receipts/Monthly_Statement_Review.docx
+
+======================================================================
+Document Author: Thomas Brown (Finance Manager)
+Folder Structure: Finance/{AP,AR,Budgets,Audits,Vendor Contracts,Credit Card Receipts}

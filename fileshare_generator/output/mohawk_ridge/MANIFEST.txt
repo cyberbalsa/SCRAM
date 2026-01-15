@@ -1,0 +1,20 @@
+Mohawk Ridge Nuclear Plant Document Generation Manifest
+======================================================================
+
+Generated: 2026-01-15 02:22:43
+Total Files: 12
+
+FILES CREATED:
+----------------------------------------------------------------------
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Calculations/Calc_Index_MR.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Calculations/Safety_Analysis_MR.docx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Design Changes/DCP_MR_2024-001.docx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Design Changes/Engineering_Change_Form_MR.docx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Design Changes/Pending_Changes_MR.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Drawings/Drawing_Index_MR.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Drawings/P&ID_List_MR.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Vendor/Equipment_Suppliers.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Vendor/Flowserve_Manual_MR.docx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Vendor/Spare_Parts_List.xlsx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Vendor/Turbine_Vendor_Specs.docx
+/root/SCRAM/.worktrees/scram-impl/fileshare_generator/output/mohawk_ridge/PlantDocs/Engineering/Vendor/Vendor_Contact_MR.xlsx

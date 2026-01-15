@@ -1,0 +1,18 @@
+SCADA System Upgrade Notes - 2019
+=====================================
+
+Old PI Historian Connection (DO NOT DELETE - needed for legacy reports):
+Server: ESN-SF-HIST01
+User: piuser
+Pass: PIhistorian2019
+
+OPC Server Credentials:
+User: opc_admin
+Pass: OPCadmin123!
+
+Note: These credentials are still active on the old system.
+Contact Mike Chen if you need access (UPDATE: Mike retired June 2024)
+
+TODO: Migrate all connections to new system
+TODO: Update firewall rules
+TODO: Decommission old historian (postponed indefinitely)

@@ -1,0 +1,5 @@
+ERROR: Connection to ESN-HQ-FS01 failed
+Last successful sync: 2022-03-15
+Retry failed: Access denied
+
+Please contact IT to restore sync

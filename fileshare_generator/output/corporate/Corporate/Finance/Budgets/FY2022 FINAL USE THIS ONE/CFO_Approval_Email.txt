@@ -1,0 +1,21 @@
+FROM: Robert Henderson (rhenderson@esn.local)
+TO: Finance Team (finance@esn.local)
+SUBJECT: FY2022 Budget - Board Approved
+DATE: February 15, 2022
+
+Team,
+
+The Board of Directors has officially approved the FY2022 budget as presented. The approved budget totals $13,363,000 and represents a 2.1% increase over FY2021.
+
+Key points for distribution:
+- All departments must use the approved budget figures
+- Monthly variance reports due by the 5th of each month
+- Q1 review meeting scheduled for April 15 at 2:00 PM
+- No budget revisions will be accepted without Board approval
+
+The approved budget file is located in this folder as Budget_FY2022_APPROVED.xlsx
+
+Best regards,
+Robert Henderson
+Chief Financial Officer
+Empire State Nuclear
