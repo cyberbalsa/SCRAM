@@ -1,7 +1,7 @@
 ---
 - name: Join Members to Domain
   hosts: hq_servers:hq_workstations:ir_workstations:sf_servers:sf_workstations:mr_servers:mr_workstations
-  gather_facts: yes
+  gather_facts: true
   tasks:
     - name: Domain join placeholder
       ansible.builtin.debug:

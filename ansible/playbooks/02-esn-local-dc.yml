@@ -1,7 +1,7 @@
 ---
 - name: Configure esn.local Domain Controllers
   hosts: hq_domain_controllers
-  gather_facts: yes
+  gather_facts: true
   tasks:
     - name: DC configuration placeholder
       ansible.builtin.debug:

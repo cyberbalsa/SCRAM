@@ -1,7 +1,7 @@
 ---
 - name: Deploy Monitoring Agents
   hosts: windows
-  gather_facts: yes
+  gather_facts: true
   tasks:
     - name: Agent deployment placeholder
       ansible.builtin.debug:

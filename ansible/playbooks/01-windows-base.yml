@@ -1,7 +1,7 @@
 ---
 - name: Windows Base Configuration
   hosts: windows
-  gather_facts: no
+  gather_facts: false
   tasks:
     - name: Wait for WinRM
       ansible.builtin.wait_for_connection:
