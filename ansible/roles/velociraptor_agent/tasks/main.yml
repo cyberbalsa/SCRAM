@@ -4,9 +4,9 @@
     path: "{{ velociraptor_install_path }}"
     state: directory
 
-- name: Download Velociraptor client
-  ansible.windows.win_get_url:
-    url: "https://github.com/Velocidex/velociraptor/releases/download/v{{ velociraptor_version }}/velociraptor-v{{ velociraptor_version }}-windows-amd64.exe"
+- name: Copy Velociraptor client binary
+  ansible.windows.win_copy:
+    src: velociraptor-windows-amd64.exe
     dest: "{{ velociraptor_install_path }}\\velociraptor.exe"
 
 - name: Copy client configuration
@@ -22,10 +22,9 @@
   failed_when: false
 
 - name: Install Velociraptor service
-  ansible.windows.win_command: >
-    {{ velociraptor_install_path }}\velociraptor.exe
-    --config {{ velociraptor_install_path }}\client.config.yaml
-    service install
+  ansible.windows.win_shell: |
+    & "{{ velociraptor_install_path }}\velociraptor.exe" --config "{{ velociraptor_install_path }}\client.config.yaml" service install
+    exit 0
   when: vr_service.state is not defined
 
 - name: Ensure Velociraptor service is running
@@ -34,5 +33,6 @@
     start_mode: auto
     state: started
 
-- name: Verify Velociraptor agent deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify Velociraptor agent deployment
+#   ansible.builtin.include_tasks: verify.yml

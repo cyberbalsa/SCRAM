@@ -13,7 +13,7 @@
   ansible.builtin.uri:
     url: "https://localhost:55000/"
     validate_certs: false
-    status_code: 200
+    status_code: [200, 401]  # 401 is expected without auth
     timeout: 30
   register: wazuh_api_check
 

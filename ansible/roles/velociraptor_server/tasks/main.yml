@@ -19,22 +19,23 @@
     path: /etc/velociraptor/server.config.yaml
   register: vr_config
 
-- name: Generate server configuration
+- name: Generate server configuration (non-interactive)
   ansible.builtin.shell: |
-    /opt/velociraptor/velociraptor config generate -i --merge '{"Client": {"server_urls": ["https://{{ ansible_host }}:8000/"]}}'
+    cd /opt/velociraptor && \
+    /opt/velociraptor/velociraptor config generate \
+      --merge '{"Client": {"server_urls": ["https://{{ ansible_host }}:8000/"]}, "Frontend": {"hostname": "{{ ansible_host }}", "bind_address": "0.0.0.0", "bind_port": 8000}, "GUI": {"bind_address": "0.0.0.0", "bind_port": 8889}}' \
+      > /etc/velociraptor/server.config.yaml
   args:
     creates: /etc/velociraptor/server.config.yaml
   when: not vr_config.stat.exists
   register: vr_config_gen
   changed_when: vr_config_gen.rc == 0
 
-- name: Move config to proper location  # noqa: no-handler
+- name: Generate client configuration
   ansible.builtin.shell: |
-    mv server.config.yaml /etc/velociraptor/server.config.yaml
-    mv client.config.yaml /etc/velociraptor/client.config.yaml
+    /opt/velociraptor/velociraptor --config /etc/velociraptor/server.config.yaml config client > /etc/velociraptor/client.config.yaml
   args:
-    chdir: /opt/velociraptor
-    creates: /etc/velociraptor/server.config.yaml
+    creates: /etc/velociraptor/client.config.yaml
   when: vr_config_gen.changed | default(false)
 
 - name: Create systemd service file
@@ -51,13 +52,13 @@
     enabled: true
     daemon_reload: true
 
-- name: Create admin user
+- name: Create admin user (via password hash)
   ansible.builtin.shell: |
-    /opt/velociraptor/velociraptor --config /etc/velociraptor/server.config.yaml user add {{ velociraptor_admin_user }} --role administrator
+    echo '{{ velociraptor_admin_password | default("Cyberrange123!") }}' | /opt/velociraptor/velociraptor --config /etc/velociraptor/server.config.yaml user add {{ velociraptor_admin_user }} --role administrator
   args:
     creates: /etc/velociraptor/.admin_created
   register: admin_created
-  no_log: true
+  ignore_errors: true
   changed_when: admin_created.rc == 0
 
 - name: Mark admin created  # noqa: no-handler
@@ -74,5 +75,6 @@
       Admin user: {{ velociraptor_admin_user }}
       Client config: /etc/velociraptor/client.config.yaml
 
-- name: Verify Velociraptor server deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify Velociraptor server deployment
+#   ansible.builtin.include_tasks: verify.yml

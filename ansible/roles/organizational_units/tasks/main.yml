@@ -4,7 +4,7 @@
     name: "{{ item.name }}"
     path: "{{ item.path | default(domain_dn) }}"
     state: present
-    protected: "{{ item.protected | default(false) }}"
+    protect_from_deletion: "{{ item.protect_from_deletion | default(false) }}"
   loop: "{{ organizational_units }}"
   when: organizational_units is defined
 

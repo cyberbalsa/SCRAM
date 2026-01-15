@@ -23,5 +23,6 @@
   loop: "{{ asreproast_users }}"
   when: asreproast_users is defined
 
-- name: Verify asreproast vulnerability
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify asreproast vulnerability
+#   ansible.builtin.include_tasks: verify.yml

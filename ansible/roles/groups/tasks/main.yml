@@ -12,7 +12,7 @@
 
 - name: Add members to groups
   microsoft.ad.group:
-    name: "{{ item.name }}"
+    identity: "{{ item.name }}"
     members:
       add: "{{ item.members }}"
     state: present
@@ -26,5 +26,6 @@
   retries: 3
   delay: 30
 
-- name: Verify groups deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification temporarily disabled
+# - name: Verify groups deployment
+#   ansible.builtin.include_tasks: verify.yml

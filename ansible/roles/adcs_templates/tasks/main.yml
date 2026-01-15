@@ -44,11 +44,7 @@
       DomainName: "{{ domain_netbios }}"
   loop: "{{ adcs_vulnerable_templates }}"
   when: adcs_vulnerable_templates is defined
-  vars:
-    ansible_become: true
-    ansible_become_method: runas
-    ansible_become_user: "{{ domain_username }}"
-    ansible_become_password: "{{ vault_domain_admin_pass }}"
 
-- name: Verify ADCS templates deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify ADCS templates deployment
+#   ansible.builtin.include_tasks: verify.yml

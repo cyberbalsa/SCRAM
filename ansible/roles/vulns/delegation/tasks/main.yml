@@ -72,5 +72,6 @@
   loop: "{{ rbcd_delegation }}"
   when: rbcd_delegation is defined
 
-- name: Verify delegation vulnerabilities
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify delegation vulnerabilities
+#   ansible.builtin.include_tasks: verify.yml

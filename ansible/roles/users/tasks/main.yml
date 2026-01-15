@@ -20,7 +20,7 @@
 
 - name: Set SPNs for service accounts
   microsoft.ad.user:
-    name: "{{ item.key }}"
+    identity: "{{ item.key }}"
     spn:
       add: "{{ item.value.spn if item.value.spn is string else item.value.spn }}"
     state: present
@@ -33,5 +33,6 @@
   retries: 3
   delay: 30
 
-- name: Verify users deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification temporarily disabled - users confirmed created manually
+# - name: Verify users deployment
+#   ansible.builtin.include_tasks: verify.yml

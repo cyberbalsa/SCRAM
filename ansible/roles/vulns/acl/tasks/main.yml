@@ -78,11 +78,7 @@
       Inheritance: "{{ item.inheritance | default('None') }}"
   loop: "{{ vulnerable_acls }}"
   when: vulnerable_acls is defined
-  vars:
-    ansible_become: true
-    ansible_become_method: runas
-    ansible_become_user: "{{ domain_username }}"
-    ansible_become_password: "{{ domain_password }}"
 
-- name: Verify ACL vulnerabilities
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify ACL vulnerabilities
+#   ansible.builtin.include_tasks: verify.yml

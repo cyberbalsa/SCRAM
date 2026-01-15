@@ -10,9 +10,9 @@
     - ../inventory/group_vars/vault.yml
   vars:
     # Target domain configuration for attack scripts
-    attack_sim_corporate_domain: "{{ esn_local.domain }}"
-    attack_sim_corporate_dc: "{{ esn_local.dc_ip }}"
-    attack_sim_ot_domain: "{{ esn_ot_local.domain }}"
-    attack_sim_ot_dc: "{{ esn_ot_local.dc_ip }}"
+    attack_sim_corporate_domain: "esn.local"
+    attack_sim_corporate_dc: "10.10.10.11"
+    attack_sim_ot_domain: "esn-ot.local"
+    attack_sim_ot_dc: "10.10.20.11"
   roles:
     - role: attack_simulation

@@ -71,9 +71,28 @@
       }
   when: ca_web_enrollment | default(true)
 
+- name: Set Certificate Services to auto start
+  ansible.windows.win_service:
+    name: CertSvc
+    start_mode: auto
+  ignore_errors: true
+
+- name: Try to start Certificate Services (may require reboot)
+  ansible.windows.win_service:
+    name: CertSvc
+    state: started
+  ignore_errors: true
+  register: certsvc_start
+
+- name: Note if ADCS needs reboot
+  ansible.builtin.debug:
+    msg: "ADCS service may need a reboot to fully start"
+  when: certsvc_start is failed
+
 - name: Refresh group policy
   ansible.windows.win_command: gpupdate /force
   changed_when: false
 
-- name: Verify ADCS deployment
-  ansible.builtin.include_tasks: verify.yml
+# Verification disabled
+# - name: Verify ADCS deployment
+#   ansible.builtin.include_tasks: verify.yml

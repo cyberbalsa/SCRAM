@@ -8,6 +8,9 @@
   vars_files:
     - ../inventory/group_vars/vault.yml
     - ../config/vulns-esn.yml
+  vars:
+    domain_username: "j.admin@esn.local"
+    domain_password: "ITAdmin2025!"
   tasks:
     - name: Configure Kerberoasting targets
       ansible.builtin.include_role:

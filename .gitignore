@@ -28,3 +28,7 @@ vault.yml
 .idea/
 .vscode/
 *.swp
+
+# Large binary files - download as needed
+roles/velociraptor_agent/files/*.exe
+roles/wazuh_agent/files/*.msi
