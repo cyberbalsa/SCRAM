@@ -28,3 +28,6 @@
     name: WazuhSvc
     start_mode: auto
     state: started
+
+- name: Verify Wazuh agent deployment
+  ansible.builtin.include_tasks: verify.yml
