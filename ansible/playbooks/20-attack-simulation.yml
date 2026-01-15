@@ -1,0 +1,42 @@
+# ansible/playbooks/20-attack-simulation.yml
+---
+# Deploy Attack Simulation Framework to Kali VM
+#
+# Usage:
+#   ansible-playbook playbooks/20-attack-simulation.yml
+#
+# Prerequisites:
+#   - Kali VM must be deployed and accessible
+#   - Domain controllers must be running (for config templating)
+
+- name: Deploy Attack Simulation Framework
+  hosts: redteam
+  become: true
+
+  roles:
+    - role: attack_simulation
+      tags:
+        - attack-sim
+        - redteam
+
+  post_tasks:
+    - name: Display usage instructions
+      ansible.builtin.debug:
+        msg: |
+
+          ============================================
+          Attack Simulation Framework Deployed!
+          ============================================
+
+          To use:
+            1. SSH to Kali VM: ssh cyberrange@{{ ansible_host }}
+            2. Run: sudo attack-sim
+            3. Or run: sudo /opt/attack-sim/menu.py
+
+          Logs are saved to: /opt/attack-sim/logs/
+
+          Available attacks:
+            - Atomic: kerberoast, asreproast, dcsync, bloodhound, adcs_enum, adcs_esc1
+            - Kill-chains: corporate_compromise, it_to_ot_pivot, certificate_heist
+
+          ============================================
