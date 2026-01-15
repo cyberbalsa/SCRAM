@@ -9,29 +9,39 @@
 
 - name: Add conditional forwarder for target domain
   ansible.windows.win_shell: |
-    $zone = Get-DnsServerZone -Name "{{ trust_target_domain }}" -ErrorAction SilentlyContinue
-    if (-not $zone) {
-      Add-DnsServerConditionalForwarderZone -Name "{{ trust_target_domain }}" -MasterServers {{ trust_target_dns_servers | join(',') }}
-      Write-Output "Created conditional forwarder"
-    } else {
-      Write-Output "Conditional forwarder already exists"
+    try {
+      $zone = Get-DnsServerZone -Name "{{ trust_target_domain }}" -ErrorAction SilentlyContinue
+      if (-not $zone) {
+        Add-DnsServerConditionalForwarderZone -Name "{{ trust_target_domain }}" -MasterServers @({{ trust_target_dns_servers | map('quote') | join(',') }})
+        Write-Output "Created conditional forwarder"
+      } else {
+        Write-Output "Conditional forwarder already exists"
+      }
+    } catch {
+      Write-Error "Failed to add conditional forwarder: $_"
+      exit 1
     }
   register: dns_forwarder_result
   changed_when: "'Created' in dns_forwarder_result.stdout"
 
 - name: Create two-way forest trust
   ansible.windows.win_shell: |
-    $trustExists = Get-ADTrust -Filter "Name -eq '{{ trust_target_domain }}'" -ErrorAction SilentlyContinue
-    if (-not $trustExists) {
-      $securePassword = ConvertTo-SecureString "{{ vault_trust_password }}" -AsPlainText -Force
-      New-ADTrust -Name "{{ trust_target_domain }}" `
-        -Direction Bidirectional `
-        -TrustType Forest `
-        -RemoteDomain "{{ trust_target_domain }}" `
-        -TrustPassword $securePassword
-      Write-Output "Created forest trust"
-    } else {
-      Write-Output "Forest trust already exists"
+    try {
+      $trustExists = Get-ADTrust -Filter "Name -eq '{{ trust_target_domain }}'" -ErrorAction SilentlyContinue
+      if (-not $trustExists) {
+        $securePassword = ConvertTo-SecureString "{{ vault_trust_password }}" -AsPlainText -Force
+        New-ADTrust -Name "{{ trust_target_domain }}" `
+          -Direction Bidirectional `
+          -TrustType Forest `
+          -RemoteDomain "{{ trust_target_domain }}" `
+          -TrustPassword $securePassword
+        Write-Output "Created forest trust"
+      } else {
+        Write-Output "Forest trust already exists"
+      }
+    } catch {
+      Write-Error "Failed to create forest trust: $_"
+      exit 1
     }
   register: trust_result
   changed_when: "'Created' in trust_result.stdout"
