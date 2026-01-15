@@ -1,0 +1,3 @@
+[submodule "ref/GOAD"]
+	path = ref/GOAD
+	url = https://github.com/Orange-Cyberdefense/GOAD.git
