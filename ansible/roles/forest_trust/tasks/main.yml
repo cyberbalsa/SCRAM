@@ -46,3 +46,6 @@
   register: trust_result
   changed_when: "'Created' in trust_result.stdout"
   no_log: true
+
+- name: Verify forest trust deployment
+  ansible.builtin.include_tasks: verify.yml

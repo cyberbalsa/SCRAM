@@ -1,0 +1,30 @@
+---
+# Verification tasks for forest_trust role
+
+- name: Verify forest trust exists
+  ansible.windows.win_powershell:
+    script: |
+      $trust = Get-ADTrust -Filter "Target -eq '{{ trust_target_domain }}'"
+      if (-not $trust) {
+        throw "Trust to {{ trust_target_domain }} not found"
+      }
+      Write-Output "Trust found: $($trust.Name)"
+
+- name: Verify trust is bidirectional
+  ansible.windows.win_powershell:
+    script: |
+      $trust = Get-ADTrust -Filter "Target -eq '{{ trust_target_domain }}'"
+      if ($trust.Direction -ne 'BiDirectional') {
+        throw "Trust is not bidirectional: $($trust.Direction)"
+      }
+      Write-Output "Trust direction: BiDirectional"
+
+- name: Verify cross-domain query works
+  ansible.windows.win_powershell:
+    script: |
+      try {
+        $remoteUser = Get-ADUser -Identity "Administrator" -Server "{{ trust_target_domain }}"
+        Write-Output "Cross-domain query successful: $($remoteUser.SamAccountName)"
+      } catch {
+        throw "Cannot query remote domain {{ trust_target_domain }}: $_"
+      }
