@@ -1,0 +1,11 @@
+---
+# Forest Trust role defaults
+# These should be overridden in group_vars or inventory
+
+# Target domain for trust (e.g., esn-ot.local from esn.local perspective)
+# trust_target_domain: "esn-ot.local"
+
+# DNS servers for the target domain
+# trust_target_dns_servers:
+#   - "10.10.20.11"
+#   - "10.10.30.11"
