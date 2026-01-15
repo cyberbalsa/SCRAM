@@ -44,3 +44,7 @@
 - name: "Phase 11: Red Team Prep"
   import_playbook: playbooks/11-redteam.yml
   tags: [phase11, redteam]
+
+- name: "Phase 12: File Shares"
+  import_playbook: playbooks/12-file-shares.yml
+  tags: [phase12, file-shares]
