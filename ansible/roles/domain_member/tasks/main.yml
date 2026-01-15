@@ -42,3 +42,6 @@
   delay: 30
   until: join_wait_result.rc == 0
   failed_when: join_wait_result.rc != 0
+
+- name: Verify domain member deployment
+  ansible.builtin.include_tasks: verify.yml
