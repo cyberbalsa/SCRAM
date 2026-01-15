@@ -1,0 +1,54 @@
+---
+- name: Install required packages
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - tar
+    state: present
+
+- name: Download Wazuh installer
+  ansible.builtin.get_url:
+    url: "https://packages.wazuh.com/{{ wazuh_version }}/wazuh-install.sh"
+    dest: /root/wazuh-install.sh
+    mode: '0755'
+
+- name: Check if Wazuh is already installed
+  ansible.builtin.stat:
+    path: /var/ossec/bin/wazuh-control
+  register: wazuh_installed
+
+- name: Run Wazuh installer (all-in-one)
+  ansible.builtin.shell: |
+    set -o pipefail
+    bash /root/wazuh-install.sh -a -i
+  args:
+    creates: /var/ossec/bin/wazuh-control
+    executable: /bin/bash
+  when: not wazuh_installed.stat.exists
+  register: wazuh_install
+  notify: Restart Wazuh
+
+- name: Extract Wazuh admin password  # noqa: command-instead-of-module no-handler
+  ansible.builtin.shell: |
+    set -o pipefail
+    tar -axf /root/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt -O 2>/dev/null \
+      | grep -oP "(?<=indexer_username: 'admin').*(?=indexer_password:)" \
+      || echo "Check /root/wazuh-install-files.tar for passwords"
+  args:
+    executable: /bin/bash
+  register: wazuh_password
+  changed_when: false
+  when: wazuh_install.changed | default(false)
+
+- name: Display Wazuh dashboard URL  # noqa: no-handler
+  ansible.builtin.debug:
+    msg: |
+      Wazuh Dashboard: https://{{ ansible_host }}:443
+      Default credentials in: /root/wazuh-install-files.tar (wazuh-passwords.txt)
+  when: wazuh_install.changed | default(false)
+
+- name: Ensure Wazuh manager is running
+  ansible.builtin.service:
+    name: wazuh-manager
+    state: started
+    enabled: true
