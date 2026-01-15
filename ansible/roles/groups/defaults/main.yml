@@ -1,0 +1,28 @@
+---
+# Groups role defaults
+
+# Example group structure:
+# ad_groups:
+#   - name: IT Staff
+#     scope: global
+#     path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+#     description: "IT Department Staff"
+#   - name: Finance Users
+#     scope: global
+#     path: "OU=Finance,OU=Corporate,DC=esn,DC=local"
+#   - name: Executive Team
+#     scope: global
+#     path: "OU=Executive,OU=Corporate,DC=esn,DC=local"
+
+# ad_group_members:
+#   - name: IT Staff
+#     members:
+#       - j.admin
+#       - t.techsupport
+#   - name: Domain Admins
+#     members:
+#       - j.admin
+#       - c.executive
+
+ad_groups: []
+ad_group_members: []
