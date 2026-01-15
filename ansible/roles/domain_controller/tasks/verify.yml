@@ -1,0 +1,27 @@
+---
+# Verification tasks for domain_controller role
+
+- name: Verify AD Domain Services running
+  ansible.windows.win_service:
+    name: NTDS
+    state: started
+  check_mode: true
+  register: ntds_check
+  failed_when: ntds_check.changed
+
+- name: Verify DNS service running
+  ansible.windows.win_service:
+    name: DNS
+    state: started
+  check_mode: true
+  register: dns_check
+  failed_when: dns_check.changed
+
+- name: Verify domain queryable
+  ansible.windows.win_powershell:
+    script: |
+      $domain = Get-ADDomain
+      if ($domain.DNSRoot -ne "{{ domain_name }}") {
+        throw "Domain mismatch: expected {{ domain_name }}, got $($domain.DNSRoot)"
+      }
+      Write-Output "Domain verified: $($domain.DNSRoot)"
