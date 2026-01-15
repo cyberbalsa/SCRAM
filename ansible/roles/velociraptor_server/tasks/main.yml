@@ -1,0 +1,75 @@
+---
+- name: Create velociraptor directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - /opt/velociraptor
+    - /etc/velociraptor
+
+- name: Download Velociraptor binary
+  ansible.builtin.get_url:
+    url: "https://github.com/Velocidex/velociraptor/releases/download/v{{ velociraptor_version }}/velociraptor-v{{ velociraptor_version }}-linux-amd64"
+    dest: /opt/velociraptor/velociraptor
+    mode: '0755'
+
+- name: Check if server config exists
+  ansible.builtin.stat:
+    path: /etc/velociraptor/server.config.yaml
+  register: vr_config
+
+- name: Generate server configuration
+  ansible.builtin.shell: |
+    /opt/velociraptor/velociraptor config generate -i --merge '{"Client": {"server_urls": ["https://{{ ansible_host }}:8000/"]}}'
+  args:
+    creates: /etc/velociraptor/server.config.yaml
+  when: not vr_config.stat.exists
+  register: vr_config_gen
+  changed_when: vr_config_gen.rc == 0
+
+- name: Move config to proper location  # noqa: no-handler
+  ansible.builtin.shell: |
+    mv server.config.yaml /etc/velociraptor/server.config.yaml
+    mv client.config.yaml /etc/velociraptor/client.config.yaml
+  args:
+    chdir: /opt/velociraptor
+    creates: /etc/velociraptor/server.config.yaml
+  when: vr_config_gen.changed | default(false)
+
+- name: Create systemd service file
+  ansible.builtin.template:
+    src: velociraptor.service.j2
+    dest: /etc/systemd/system/velociraptor.service
+    mode: '0644'
+  notify: Restart Velociraptor
+
+- name: Enable and start Velociraptor service
+  ansible.builtin.systemd:
+    name: velociraptor
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Create admin user
+  ansible.builtin.shell: |
+    /opt/velociraptor/velociraptor --config /etc/velociraptor/server.config.yaml user add {{ velociraptor_admin_user }} --role administrator
+  args:
+    creates: /etc/velociraptor/.admin_created
+  register: admin_created
+  no_log: true
+  changed_when: admin_created.rc == 0
+
+- name: Mark admin created  # noqa: no-handler
+  ansible.builtin.file:
+    path: /etc/velociraptor/.admin_created
+    state: touch
+    mode: '0644'
+  when: admin_created.changed | default(false)
+
+- name: Display Velociraptor info
+  ansible.builtin.debug:
+    msg: |
+      Velociraptor GUI: https://{{ ansible_host }}:8889
+      Admin user: {{ velociraptor_admin_user }}
+      Client config: /etc/velociraptor/client.config.yaml

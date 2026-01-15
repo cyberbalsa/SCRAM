@@ -1,0 +1,4 @@
+---
+# Velociraptor Server role defaults
+velociraptor_version: "0.7.1"
+velociraptor_admin_user: "admin"

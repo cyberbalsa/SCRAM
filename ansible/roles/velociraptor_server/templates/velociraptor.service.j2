@@ -1,0 +1,13 @@
+[Unit]
+Description=Velociraptor Server
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/velociraptor/velociraptor --config /etc/velociraptor/server.config.yaml frontend -v
+Restart=always
+RestartSec=10
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
