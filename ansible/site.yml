@@ -1,0 +1,46 @@
+---
+# SCRAM Master Playbook
+
+- name: "Phase 1: Base Windows Configuration"
+  import_playbook: playbooks/01-windows-base.yml
+  tags: [phase1, windows-base]
+
+- name: "Phase 2: Domain Controllers (esn.local)"
+  import_playbook: playbooks/02-esn-local-dc.yml
+  tags: [phase2, esn-local, dc]
+
+- name: "Phase 3: Domain Controllers (esn-ot.local)"
+  import_playbook: playbooks/03-esn-ot-dc.yml
+  tags: [phase3, esn-ot, dc]
+
+- name: "Phase 4: Forest Trust"
+  import_playbook: playbooks/04-forest-trust.yml
+  tags: [phase4, trust]
+
+- name: "Phase 5: Domain Join Members"
+  import_playbook: playbooks/05-domain-join.yml
+  tags: [phase5, domain-join]
+
+- name: "Phase 6: Users and Groups"
+  import_playbook: playbooks/06-users-groups.yml
+  tags: [phase6, users, groups]
+
+- name: "Phase 7: Vulnerabilities"
+  import_playbook: playbooks/07-vulnerabilities.yml
+  tags: [phase7, vulns]
+
+- name: "Phase 8: ADCS"
+  import_playbook: playbooks/08-adcs.yml
+  tags: [phase8, adcs]
+
+- name: "Phase 9: Defense Stack"
+  import_playbook: playbooks/09-defense.yml
+  tags: [phase9, defense]
+
+- name: "Phase 10: Agent Deployment"
+  import_playbook: playbooks/10-agents.yml
+  tags: [phase10, agents]
+
+- name: "Phase 11: Red Team Prep"
+  import_playbook: playbooks/11-redteam.yml
+  tags: [phase11, redteam]

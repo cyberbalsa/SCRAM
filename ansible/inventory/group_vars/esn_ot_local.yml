@@ -1,0 +1,21 @@
+---
+domain_name: "{{ esn_ot_local.domain }}"
+domain_netbios: "{{ esn_ot_local.netbios }}"
+domain_dn: "DC=esn-ot,DC=local"
+
+forest_mode: "WinThreshold"
+domain_mode: "WinThreshold"
+
+dns_forwarders:
+  - "10.10.10.11"
+  - "8.8.8.8"
+
+trust_target_domain: "esn.local"
+trust_type: "Forest"
+trust_direction: "Bidirectional"
+
+ad_sites:
+  - name: "SenecaFalls"
+    subnet: "10.10.20.0/24"
+  - name: "MohawkRidge"
+    subnet: "10.10.30.0/24"

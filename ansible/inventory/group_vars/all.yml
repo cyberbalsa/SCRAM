@@ -1,0 +1,25 @@
+---
+# Domain configuration
+esn_local:
+  domain: "esn.local"
+  netbios: "ESN"
+  dc_ip: "10.10.10.11"
+  site: "Albany-HQ"
+
+esn_ot_local:
+  domain: "esn-ot.local"
+  netbios: "ESNOT"
+  dc_ip: "10.10.20.11"
+  site: "SenecaFalls"
+
+# Windows connection defaults
+ansible_user: cyberrange
+ansible_password: "{{ vault_windows_admin_pass }}"
+ansible_connection: winrm
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+ansible_port: 5985
+
+# Linux connection defaults
+linux_ansible_user: cyberrange
+linux_ansible_connection: ssh

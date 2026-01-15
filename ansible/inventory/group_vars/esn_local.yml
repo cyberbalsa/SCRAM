@@ -1,0 +1,17 @@
+---
+domain_name: "{{ esn_local.domain }}"
+domain_netbios: "{{ esn_local.netbios }}"
+domain_dn: "DC=esn,DC=local"
+
+forest_mode: "WinThreshold"
+domain_mode: "WinThreshold"
+
+dns_forwarders:
+  - "8.8.8.8"
+  - "8.8.4.4"
+
+install_adcs: true
+ca_common_name: "ESN-ROOT-CA"
+
+ad_site: "{{ esn_local.site }}"
+ad_subnet: "10.10.10.0/24"

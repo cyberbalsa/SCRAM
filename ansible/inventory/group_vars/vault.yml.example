@@ -1,0 +1,6 @@
+# Copy to vault.yml and encrypt: ansible-vault encrypt vault.yml
+---
+vault_windows_admin_pass: "Cyberrange123!"
+vault_domain_admin_pass: "D0m@inAdm!n2025"
+vault_safe_mode_pass: "S@feM0de2025!"
+vault_trust_password: "Tru$tP@ss2025"
