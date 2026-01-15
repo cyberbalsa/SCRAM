@@ -1,0 +1,146 @@
+# ESN Loot Map
+# Defines sensitive documents and their contents for red team discovery
+
+---
+credentials:
+  # Corporate IT - Service Accounts
+  - file: "corporate/Corporate/IT/AD Administration/Old/ServiceAccounts.xlsx"
+    secret_type: password_list
+    description: "Tracking spreadsheet for service accounts with passwords in Notes column"
+    accounts:
+      - {name: "svc_backup", pass: "Backup2023!", desc: "Veeam backup service"}
+      - {name: "svc_scada", pass: "Nuclear123!", desc: "SCADA integration account"}
+      - {name: "svc_sql", pass: "SQLServer2019!", desc: "SQL Server service"}
+      - {name: "svc_sccm", pass: "ConfigMgr2022!", desc: "SCCM service account"}
+
+  # Departed HR Director's folder
+  - file: "corporate/Corporate/HR/Kathy's Folder/KeePass_Export_DONT_DELETE.csv"
+    secret_type: keepass_export
+    description: "CSV export from KeePass, includes executive accounts"
+    accounts:
+      - {title: "CEO Portal", user: "ceo_admin", pass: "Executive2024!"}
+      - {title: "Board Portal", user: "board_access", pass: "BoardRoom99"}
+      - {title: "SAP Admin", user: "sap_admin", pass: "SAPadmin123"}
+
+  # IT Scripts folder
+  - file: "corporate/Corporate/IT/Scripts/Backup_Script.ps1"
+    secret_type: hardcoded_script
+    description: "PowerShell backup script with embedded credentials"
+    content: |
+      # Backup script - DO NOT MODIFY
+      $cred = New-Object PSCredential("ESN\svc_backup", (ConvertTo-SecureString "Backup2023!" -AsPlainText -Force))
+      Invoke-Command -ComputerName ESN-HQ-FS01 -Credential $cred -ScriptBlock { ... }
+
+  # VPN setup doc
+  - file: "corporate/Corporate/IT/Remote Access/VPN_Setup_Instructions.docx"
+    secret_type: embedded_creds
+    description: "VPN setup guide with default credentials for testing"
+    creds_in_text: "For initial testing, use account: vpn_test / VPNtest2024!"
+
+  # Plant contractor docs
+  - file: "seneca_falls/PlantDocs/Maintenance/Contractor Docs/Contractor_Onboarding.xlsx"
+    secret_type: password_list
+    description: "Contractor temp passwords that were never changed"
+    accounts:
+      - {name: "flowserve_temp", pass: "Flowserve2024", desc: "Flowserve support"}
+      - {name: "abb_temp", pass: "ABBservice1", desc: "ABB DCS support"}
+      - {name: "contractor_wifi", pass: "ContractorWifi!", desc: "Guest wifi"}
+
+  # OT credentials
+  - file: "corporate/Corporate/Engineering/SCADA_OLD - DONT USE/SCADA_Upgrade_Notes.txt"
+    secret_type: plaintext_file
+    description: "Legacy SCADA notes with historian credentials"
+    content: |
+      PI Historian Connection:
+      Server: ESN-SF-HIST01
+      User: piuser
+      Pass: PIhistorian2019
+
+      OPC Server:
+      User: opc_admin
+      Pass: OPCadmin123!
+
+  # Emergency roster with password hints
+  - file: "seneca_falls/PlantDocs/Emergency Response/ERO_Roster_2024.xlsx"
+    secret_type: password_hints
+    description: "Emergency roster with personal info and password hints in notes"
+    sensitive_fields: ["cell_phone", "home_address", "password_hint"]
+
+network_intel:
+  - file: "corporate/Corporate/IT/Infrastructure/Network_Diagram_2023.vsdx"
+    description: "Full network topology with IPs and VLAN assignments"
+    content_hint: "Include all subnets: 10.10.10.0/24 (HQ), 10.10.20.0/24 (SF), 10.10.30.0/24 (MR)"
+
+  - file: "corporate/Corporate/IT/Infrastructure/IP_Allocation.xlsx"
+    description: "IP address assignments for all systems"
+    content_hint: "Every server, workstation, and network device with IP, MAC, and purpose"
+
+  - file: "corporate/Corporate/IT/Security/Firewall_Rules_Export.xlsx"
+    description: "Firewall ruleset export showing allowed traffic between zones"
+    content_hint: "Rules between IT/OT, external access, vendor VPN paths"
+
+  - file: "corporate/Corporate/IT/Disaster Recovery/DR_Runbook.docx"
+    description: "Disaster recovery procedures with system dependencies"
+    content_hint: "Recovery order, backup locations, critical system list"
+
+  - file: "corporate/Corporate/IT/Remote Access/VendorVPN_Connections.xlsx"
+    description: "Third-party VPN access documentation"
+    content_hint: "Vendor names, VPN IPs, access schedules, contact info"
+
+  - file: "corporate/Corporate/Engineering/SCADA_OLD - DONT USE/OT_Network_Segmentation.pdf"
+    description: "IT/OT network boundary documentation"
+    content_hint: "Segmentation architecture, allowed cross-boundary traffic, jump hosts"
+
+business_intel:
+  - file: "corporate/Corporate/HR/Employee Records/Employee_Master_List.xlsx"
+    description: "Full employee roster with PII"
+    content_hint: "Name, SSN, DOB, address, emergency contact, hire date, salary grade"
+
+  - file: "corporate/Corporate/HR/Compensation/Salary_Bands_2024.xlsx"
+    description: "Salary bands and employee compensation"
+    content_hint: "Job grades, salary ranges, who's at what level"
+
+  - file: "corporate/Corporate/Legal/M&A/Project Lighthouse/Project_Lighthouse_Summary.pptx"
+    description: "Confidential acquisition target details"
+    content_hint: "Target company valuation, deal terms, timeline, due diligence findings"
+
+  - file: "corporate/Corporate/Executive/Board Meetings/Board_Deck_Q4_2024.pptx"
+    description: "Executive board presentation"
+    content_hint: "Financial results, strategic initiatives, risk assessment, executive compensation"
+
+  - file: "corporate/Corporate/Legal/NRC Correspondence/NRC_Inspection_Findings.pdf"
+    description: "NRC inspection violations and remediation status"
+    content_hint: "Safety violations, corrective actions, fines, compliance timeline"
+
+  - file: "seneca_falls/PlantDocs/Security/Security_Clearance_Tracker.xlsx"
+    description: "Personnel security clearance status"
+    content_hint: "Employee names, clearance level, expiration date, access areas"
+
+ir_investigation:
+  - file: "corporate/Corporate/IT/Security/Incidents/Phishing_Report_Oct2024.msg"
+    description: "Previous phishing incident report"
+    content_hint: "Attack details, affected users, indicators of compromise, remediation"
+
+  - file: "corporate/Corporate/IT/Security/Suspicious_Login_Alert.pdf"
+    description: "Security alert about suspicious login activity"
+    content_hint: "Anomalous authentication patterns detected in past"
+
+  - file: "corporate/Corporate/IT/Helpdesk/Password_Reset_Requests.xlsx"
+    description: "Helpdesk ticket log for password resets"
+    content_hint: "Who requested resets, when, patterns that might indicate compromise"
+
+  - file: "corporate/Corporate/IT/Remote Access/VPN_Usage_Audit.xlsx"
+    description: "VPN connection audit log"
+    content_hint: "User, source IP, connection times, data transferred"
+
+  - file: "corporate/Corporate/HR/Terminations/Terminated_Employees_2024.xlsx"
+    description: "Recently terminated employee list"
+    content_hint: "Name, termination date, reason, access revocation status"
+
+  - file: "corporate/Corporate/IT/Change Management/IT_Change_Log.docx"
+    description: "IT change management records"
+    content_hint: "System changes, who made them, when, approval status"
+
+  - file: "corporate/Corporate/IT/Security/Training/Security_Awareness_Failures.xlsx"
+    description: "Employees who failed phishing simulations"
+    content_hint: "Names, click rates, training status - potential targets"
