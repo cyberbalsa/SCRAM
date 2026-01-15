@@ -1,0 +1,30 @@
+---
+- name: Check if Wazuh agent is installed
+  ansible.windows.win_service:
+    name: WazuhSvc
+  register: wazuh_service
+  failed_when: false
+
+- name: Download Wazuh agent installer
+  ansible.windows.win_get_url:
+    url: "https://packages.wazuh.com/{{ wazuh_version }}/windows/wazuh-agent-{{ wazuh_agent_version }}-1.msi"
+    dest: "C:\\Windows\\Temp\\wazuh-agent.msi"
+  when: wazuh_service.state is not defined
+
+- name: Install Wazuh agent
+  ansible.windows.win_package:
+    path: "C:\\Windows\\Temp\\wazuh-agent.msi"
+    arguments:
+      - /q
+      - WAZUH_MANAGER={{ wazuh_manager_ip }}
+      - WAZUH_REGISTRATION_SERVER={{ wazuh_manager_ip }}
+      - WAZUH_AGENT_GROUP={{ wazuh_agent_group }}
+    state: present
+  when: wazuh_service.state is not defined
+  notify: Restart Wazuh agent
+
+- name: Ensure Wazuh agent service is running
+  ansible.windows.win_service:
+    name: WazuhSvc
+    start_mode: auto
+    state: started

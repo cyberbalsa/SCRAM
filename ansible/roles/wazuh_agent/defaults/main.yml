@@ -1,0 +1,10 @@
+---
+# Wazuh Agent role defaults
+wazuh_version: "4.7"
+wazuh_agent_version: "4.7.0"
+
+# Manager connection - should be overridden in group_vars
+# wazuh_manager_ip: "10.10.50.11"
+
+# Agent group for configuration
+wazuh_agent_group: "default"
