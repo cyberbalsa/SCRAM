@@ -1,0 +1,9 @@
+---
+# Kerberoasting targets - accounts with weak passwords and SPNs
+# kerberoast_accounts:
+#   - user: svc_backup
+#     spn: "backup/esn-hq-fs01.esn.local"
+#   - user: svc_sql
+#     spn: "MSSQLSvc/esn-hq-db01.esn.local:1433"
+
+kerberoast_accounts: []

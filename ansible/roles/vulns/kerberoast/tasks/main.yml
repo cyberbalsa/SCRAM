@@ -1,0 +1,13 @@
+---
+- name: Set SPN on accounts for Kerberoasting
+  microsoft.ad.user:
+    name: "{{ item.user }}"
+    spn:
+      add: "{{ item.spn }}"
+    state: present
+  loop: "{{ kerberoast_accounts }}"
+  when: kerberoast_accounts is defined
+  register: kerberoast_result
+  until: kerberoast_result is not failed
+  retries: 3
+  delay: 30
