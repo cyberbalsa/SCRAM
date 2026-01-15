@@ -45,3 +45,6 @@
     state: present
     inherit: ContainerInherit, ObjectInherit
   loop: "{{ share_public_paths | default([]) }}"
+
+- name: Verify file server deployment
+  ansible.builtin.include_tasks: verify.yml
