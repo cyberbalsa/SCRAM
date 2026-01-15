@@ -1,0 +1,9 @@
+---
+# Vulnerable ADCS templates to create
+# ESC1 - Enrollee supplies subject + client auth
+# ESC2 - Any purpose EKU
+# ESC3 - Certificate Request Agent
+# ESC4 - Vulnerable template ACLs
+
+adcs_vulnerable_templates:
+  - ESC1

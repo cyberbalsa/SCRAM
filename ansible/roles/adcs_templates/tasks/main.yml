@@ -1,0 +1,51 @@
+---
+- name: Create setup directory
+  ansible.windows.win_file:
+    path: C:\setup\templates
+    state: directory
+
+- name: Copy ADCSTemplate module
+  ansible.windows.win_copy:
+    src: ADCSTemplate/
+    dest: "C:\\Program Files\\WindowsPowerShell\\Modules\\ADCSTemplate"
+  register: module_copy
+
+- name: Copy template definitions
+  ansible.windows.win_copy:
+    src: "{{ item }}.json"
+    dest: "C:\\setup\\templates\\{{ item }}.json"
+  loop: "{{ adcs_vulnerable_templates }}"
+  when: adcs_vulnerable_templates is defined
+
+- name: Install vulnerable certificate templates
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$TemplateName,
+        [String]$DomainName
+      )
+      Import-Module ADCSTemplate -Force
+      try {
+        $existing = Get-ADCSTemplate -DisplayName $TemplateName -ErrorAction SilentlyContinue
+        if (-not $existing) {
+          $json = Get-Content "C:\setup\templates\$TemplateName.json" -Raw
+          New-ADCSTemplate -DisplayName $TemplateName -JSON $json -Identity "$DomainName\Domain Users" -Publish
+          $Ansible.Changed = $true
+        } else {
+          $Ansible.Changed = $false
+        }
+      } catch {
+        Write-Error "Failed to create template $TemplateName`: $_"
+        exit 1
+      }
+    parameters:
+      TemplateName: "{{ item }}"
+      DomainName: "{{ domain_netbios }}"
+  loop: "{{ adcs_vulnerable_templates }}"
+  when: adcs_vulnerable_templates is defined
+  vars:
+    ansible_become: true
+    ansible_become_method: runas
+    ansible_become_user: "{{ domain_username }}"
+    ansible_become_password: "{{ vault_domain_admin_pass }}"
