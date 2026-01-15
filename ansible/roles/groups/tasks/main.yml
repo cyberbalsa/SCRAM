@@ -15,5 +15,13 @@
     name: "{{ item.name }}"
     members:
       add: "{{ item.members }}"
+    state: present
   loop: "{{ ad_group_members }}"
-  when: ad_group_members is defined
+  when:
+    - ad_group_members is defined
+    - item.members is defined
+    - item.members | length > 0
+  register: membership_result
+  until: membership_result is not failed
+  retries: 3
+  delay: 30
