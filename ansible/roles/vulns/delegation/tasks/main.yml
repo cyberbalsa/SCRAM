@@ -71,3 +71,6 @@
       AllowedComputer: "{{ item.allowed }}"
   loop: "{{ rbcd_delegation }}"
   when: rbcd_delegation is defined
+
+- name: Verify delegation vulnerabilities
+  ansible.builtin.include_tasks: verify.yml

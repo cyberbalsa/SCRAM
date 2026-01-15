@@ -1,0 +1,46 @@
+---
+# Verification tasks for delegation vulnerabilities
+# Verifies unconstrained, constrained, and RBCD are configured
+
+- name: Verify unconstrained delegation
+  ansible.windows.win_powershell:
+    script: |
+      $computer = $args[0]
+      $comp = Get-ADComputer -Identity $computer -Properties TrustedForDelegation
+      if (-not $comp.TrustedForDelegation) {
+        throw "UNCONSTRAINED DELEGATION FAILED for $computer: TrustedForDelegation = $($comp.TrustedForDelegation)"
+      }
+      Write-Output "UNCONSTRAINED DELEGATION VERIFIED: $computer"
+    arguments:
+      - "{{ item }}"
+  loop: "{{ unconstrained_delegation_hosts | default([]) }}"
+  when: unconstrained_delegation_hosts is defined and unconstrained_delegation_hosts | length > 0
+
+- name: Verify constrained delegation
+  ansible.windows.win_powershell:
+    script: |
+      $account = $args[0]
+      $obj = Get-ADObject -Filter "SamAccountName -eq '$account'" -Properties msDS-AllowedToDelegateTo
+      if (-not $obj.'msDS-AllowedToDelegateTo' -or $obj.'msDS-AllowedToDelegateTo'.Count -eq 0) {
+        throw "CONSTRAINED DELEGATION FAILED for $account: No delegation targets configured"
+      }
+      $targets = $obj.'msDS-AllowedToDelegateTo' -join ', '
+      Write-Output "CONSTRAINED DELEGATION VERIFIED: $account -> $targets"
+    arguments:
+      - "{{ item.computer }}"
+  loop: "{{ constrained_delegation | default([]) }}"
+  when: constrained_delegation is defined and constrained_delegation | length > 0
+
+- name: Verify RBCD (Resource-Based Constrained Delegation)
+  ansible.windows.win_powershell:
+    script: |
+      $target = $args[0]
+      $comp = Get-ADComputer -Identity $target -Properties msDS-AllowedToActOnBehalfOfOtherIdentity
+      if (-not $comp.'msDS-AllowedToActOnBehalfOfOtherIdentity') {
+        throw "RBCD FAILED for $target: msDS-AllowedToActOnBehalfOfOtherIdentity not configured"
+      }
+      Write-Output "RBCD VERIFIED: $target has delegation configured"
+    arguments:
+      - "{{ item.target }}"
+  loop: "{{ rbcd_delegation | default([]) }}"
+  when: rbcd_delegation is defined and rbcd_delegation | length > 0
