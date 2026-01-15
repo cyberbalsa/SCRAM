@@ -37,6 +37,109 @@ Empire State Nuclear (ESN) is a fictional nuclear utility operating two plants i
 2. Reference the design doc:
    - `docs/plans/2026-01-15-fileshare-design.md`
 
+## Document Generation Tooling
+
+### Setup (one-time)
+
+```bash
+pip install python-docx openpyxl python-pptx
+apt install pandoc  # Already installed on most systems
+```
+
+### Using docgen.py
+
+The `docgen.py` module provides helper functions for creating real Office documents:
+
+```python
+from docgen import create_docx, create_xlsx, create_pptx, create_pdf, create_email_txt, create_csv, create_text
+
+# Word document
+create_docx(
+    "output/corporate/Corporate/HR/Onboarding/Welcome_Letter.docx",
+    title="Welcome to Empire State Nuclear",
+    content="Dear New Employee,\n\nWelcome to the ESN family...",
+    author="Jennifer Adams",
+    created_date="2024-01-15"
+)
+
+# Excel spreadsheet
+create_xlsx(
+    "output/corporate/Corporate/IT/AD Administration/Old/ServiceAccounts.xlsx",
+    sheets_data=[{
+        "name": "Service Accounts",
+        "headers": ["Account", "Password", "Description", "Owner"],
+        "rows": [
+            ["svc_backup", "Backup2023!", "Veeam backup service", "IT"],
+            ["svc_sql", "SQLServer2019!", "SQL Server service", "DBA"],
+        ]
+    }],
+    author="David Thompson"
+)
+
+# PowerPoint presentation
+create_pptx(
+    "output/corporate/Corporate/Executive/Board Meetings/Board_Deck_Q4_2024.pptx",
+    slides_data=[
+        {"title": "Q4 2024 Results", "layout": "title"},
+        {"title": "Financial Highlights", "content": ["Revenue: $2.1B", "EBITDA: $450M", "Net Income: $180M"]},
+        {"title": "Operational Excellence", "content": ["Capacity factor: 92%", "Zero safety incidents", "NRC rating: Excellent"]},
+    ],
+    author="Lisa Anderson"
+)
+
+# PDF from Markdown
+create_pdf(
+    "output/corporate/Corporate/Legal/NRC Correspondence/NRC_Inspection_Findings.pdf",
+    markdown_content="# NRC Inspection Report\n\n## Findings\n\n1. Minor documentation gap...",
+    title="NRC Inspection Report - Seneca Falls 2024"
+)
+
+# Email as .msg (text with headers)
+create_email_txt(
+    "output/corporate/Corporate/IT/Security/Incidents/Phishing_Report_Oct2024.msg",
+    from_addr="rmartinez@esn.local",
+    to_addr="security-team@esn.local",
+    subject="RE: Phishing Campaign Analysis - October 2024",
+    body="Team,\n\nAttached is the analysis of last month's phishing attempts...",
+    date="2024-10-28"
+)
+
+# CSV file
+create_csv(
+    "output/corporate/Corporate/HR/Kathy's Folder/KeePass_Export_DONT_DELETE.csv",
+    headers=["Title", "Username", "Password", "URL", "Notes"],
+    rows=[
+        ["CEO Portal", "ceo_admin", "Executive2024!", "https://portal.esn.local", ""],
+        ["Board Portal", "board_access", "BoardRoom99", "https://board.esn.local", ""],
+    ]
+)
+
+# Plain text / PowerShell
+create_text(
+    "output/corporate/Corporate/IT/Scripts/Backup_Script.ps1",
+    content='# Backup script\n$cred = New-Object PSCredential("ESN\\svc_backup", ...)'
+)
+```
+
+### Format Guidelines
+
+| Extension | Function | Best For |
+|-----------|----------|----------|
+| .docx | `create_docx()` | Procedures, reports, memos, letters |
+| .xlsx | `create_xlsx()` | Rosters, inventories, budgets, password lists |
+| .pptx | `create_pptx()` | Board decks, presentations, training materials |
+| .pdf | `create_pdf()` | Official documents, NRC correspondence, policies |
+| .msg | `create_email_txt()` | Email artifacts (text with RFC 2822 headers) |
+| .csv | `create_csv()` | Data exports, KeePass dumps |
+| .txt/.ps1 | `create_text()` | Scripts, notes, config files |
+
+### Metadata for Realism
+
+All functions support `author` and `created_date` parameters:
+- Set `author` from `personas.yml` for attribution
+- Set `created_date` (ISO format) for realistic timestamps
+- Ansible will further randomize timestamps during deployment
+
 ### Execution Steps
 
 1. **Create TodoWrite checklist** from document categories:
