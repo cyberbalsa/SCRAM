@@ -1,0 +1,157 @@
+# ESN Employee Personas
+# Used for consistent names, backstories, and document attribution across file shares
+
+---
+# Departed employees (left artifacts behind)
+departed:
+  - name: "Katherine Walsh"
+    username: "kwalsh"
+    title: "HR Director"
+    department: "Corporate HR"
+    site: "HQ"
+    years_employed: 15
+    termination_date: "2023-08-15"
+    termination_reason: "resigned"
+    folder: "Kathy's Folder"
+    left_behind:
+      - "KeePass_Export_DONT_DELETE.csv"
+      - "Personal_Budget.xlsx"
+      - "Vacation_Request_Template.docx"
+
+  - name: "Michael Chen"
+    username: "mchen"
+    title: "Senior Plant Engineer"
+    department: "Plant Engineering"
+    site: "SF"
+    years_employed: 28
+    termination_date: "2024-06-30"
+    termination_reason: "retired"
+    folder: "Mike_Retirement_Backup"
+    left_behind:
+      - "Reactor_Coolant_System_Notes.docx"
+      - "Outage_Lessons_Learned_1996-2024.xlsx"
+      - "Training_Materials_OLD/"
+
+  - name: "David Thompson"
+    username: "dthompson"
+    title: "IT Manager"
+    department: "Corporate IT"
+    site: "HQ"
+    years_employed: 8
+    termination_date: "2022-03-01"
+    termination_reason: "terminated"
+    folder: "DThompson_Archive"
+    left_behind:
+      - "Password_List_TEMP.txt"
+      - "Server_Inventory_2021.xlsx"
+
+# Active employees (create current documents)
+active:
+  - name: "Robert Martinez"
+    username: "rmartinez"
+    title: "IT Security Analyst"
+    department: "Corporate IT"
+    site: "HQ"
+    years_employed: 5
+    creates:
+      - "Phishing_Report_Oct2024.msg"
+      - "Security_Awareness_Failures.xlsx"
+      - "Incident_Response_Playbook.docx"
+
+  - name: "Jennifer Adams"
+    username: "jadams"
+    title: "HR Manager"
+    department: "Corporate HR"
+    site: "HQ"
+    years_employed: 7
+    creates:
+      - "Employee_Master_List.xlsx"
+      - "Onboarding_Checklist.docx"
+      - "Termination_Procedures.docx"
+
+  - name: "William Park"
+    username: "wpark"
+    title: "Control Room Supervisor"
+    department: "Operations"
+    site: "SF"
+    years_employed: 18
+    creates:
+      - "Shift_Turnover_Template.docx"
+      - "ERO_Roster_2024.xlsx"
+      - "Simulator_Scenario_Bank.xlsx"
+
+  - name: "Maria Garcia"
+    username: "mgarcia"
+    title: "Health Physics Technician"
+    department: "Health Physics"
+    site: "SF"
+    years_employed: 12
+    creates:
+      - "RWP_Template.docx"
+      - "Dosimetry_Report_Q4_2024.xlsx"
+
+  - name: "James Wilson"
+    username: "jwilson"
+    title: "Maintenance Supervisor"
+    department: "Maintenance"
+    site: "MR"
+    years_employed: 15
+    creates:
+      - "Outage_Schedule_2024.xlsx"
+      - "Contractor_Onboarding.xlsx"
+      - "Work_Order_Tracking.xlsx"
+
+  - name: "Sarah Chen"
+    username: "schen"
+    title: "Grid Operations Engineer"
+    department: "Engineering"
+    site: "HQ"
+    years_employed: 4
+    creates:
+      - "Grid_Reliability_Report.docx"
+      - "Transmission_Planning_2025.pptx"
+
+  - name: "Thomas Brown"
+    username: "tbrown"
+    title: "Finance Manager"
+    department: "Finance"
+    site: "HQ"
+    years_employed: 11
+    creates:
+      - "Budget_FY2024.xlsx"
+      - "Vendor_Contracts_Summary.xlsx"
+      - "Credit_Card_Reconciliation.xlsx"
+
+  - name: "Lisa Anderson"
+    username: "landerson"
+    title: "Executive Assistant"
+    department: "Executive"
+    site: "HQ"
+    years_employed: 9
+    creates:
+      - "Board_Meeting_Minutes.docx"
+      - "Strategic_Planning_Draft.pptx"
+      - "Executive_Travel_Schedule.xlsx"
+
+# Vendor/contractor personas (temporary access, external)
+vendors:
+  - name: "Flowserve Support"
+    company: "Flowserve Corporation"
+    account: "flowserve_support"
+    access_type: "VPN"
+    purpose: "Pump maintenance support"
+    credentials_location: "Contractor_Docs/Vendor_Access.docx"
+
+  - name: "ABB Service"
+    company: "ABB Ltd"
+    account: "abb_service"
+    access_type: "VPN"
+    purpose: "DCS maintenance and upgrades"
+    credentials_location: "Engineering/OT_Integration/PI_Historian_Config.docx"
+
+  - name: "Siemens OEM"
+    company: "Siemens Energy"
+    account: "siemens_oem"
+    access_type: "VPN"
+    purpose: "Turbine control system support"
+    credentials_location: "IT/Remote Access/VPN_Setup_Instructions.docx"
