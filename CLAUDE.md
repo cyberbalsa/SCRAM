@@ -57,6 +57,15 @@ scripts/            # Deployment automation
 ├── destroy.sh
 └── import-tofu-to-ansible.py
 
+fileshare_generator/    # Document generation pipeline
+├── GENERATE.md         # Claude Code generation instructions
+├── loot_map.yml        # Secret placement configuration
+├── personas.yml        # Employee personas
+├── folder_structure.yml # Directory hierarchy
+├── templates/          # Document templates
+├── reference/          # Research materials
+└── output/             # Generated documents (deploy from here)
+
 docs/plans/         # Implementation plans
 ```
 
@@ -142,6 +151,30 @@ Examples: `ESN-HQ-DC01`, `ESN-SF-HIST01`, `ESN-MR-HMI01`
 - **Wazuh** - SIEM and log aggregation (ESN-DEF-SIEM01)
 - **Velociraptor** - Endpoint detection and response (ESN-DEF-DFIR01)
 - **Sysmon** - Windows event logging (all Windows hosts)
+
+## File Share Generation
+
+The `fileshare_generator/` directory contains configuration and output for generating realistic corporate file share content.
+
+### Generate Documents
+
+```bash
+cd /root/SCRAM/.worktrees/scram-impl
+# Open Claude Code and run:
+# "Generate file share documents following fileshare_generator/GENERATE.md"
+```
+
+### Deploy to Servers
+
+```bash
+ansible-playbook playbooks/12-file-shares.yml
+```
+
+### Key Files
+
+- `fileshare_generator/GENERATE.md` - Generation instructions for Claude Code
+- `fileshare_generator/loot_map.yml` - Where secrets are hidden
+- `fileshare_generator/personas.yml` - Employee names and backstories
 
 ## Development Notes
 
