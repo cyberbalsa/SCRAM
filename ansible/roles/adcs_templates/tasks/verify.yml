@@ -1,0 +1,53 @@
+---
+# Verification tasks for adcs_templates role
+# Verifies ESC1 vulnerability conditions are met
+
+- name: Verify vulnerable certificate templates (ESC1)
+  ansible.windows.win_powershell:
+    script: |
+      $templateName = $args[0]
+      $configNC = (Get-ADRootDSE).configurationNamingContext
+      $searchBase = "CN=Certificate Templates,CN=Public Key Services,CN=Services,$configNC"
+
+      $template = Get-ADObject -SearchBase $searchBase `
+        -Filter "Name -eq '$templateName' -or DisplayName -eq '$templateName'" `
+        -Properties msPKI-Certificate-Name-Flag, msPKI-RA-Signature, pKIExtendedKeyUsage, DisplayName
+
+      if (-not $template) {
+        throw "ESC1 TEMPLATE NOT FOUND: $templateName"
+      }
+
+      $errors = @()
+
+      # Check: Enrollee supplies subject (ENROLLEE_SUPPLIES_SUBJECT = 1)
+      $nameFlag = $template.'msPKI-Certificate-Name-Flag'
+      if (($nameFlag -band 1) -ne 1) {
+        $errors += "Does not allow enrollee to supply subject (flag: $nameFlag)"
+      }
+
+      # Check: No manager approval (signature = 0)
+      $sigRequired = $template.'msPKI-RA-Signature'
+      if ($sigRequired -ne 0) {
+        $errors += "Requires manager approval (signatures required: $sigRequired)"
+      }
+
+      # Check: Client Authentication EKU (1.3.6.1.5.5.7.3.2)
+      $ekus = $template.pKIExtendedKeyUsage
+      if ($ekus -notcontains '1.3.6.1.5.5.7.3.2') {
+        $errors += "Missing Client Authentication EKU (has: $($ekus -join ', '))"
+      }
+
+      if ($errors.Count -gt 0) {
+        throw "ESC1 VERIFICATION FAILED for $templateName`: $($errors -join '; ')"
+      }
+
+      Write-Output "ESC1 VULNERABLE VERIFIED: $templateName - enrollee supplies subject, no approval, has client auth EKU"
+    arguments:
+      - "{{ item }}"
+  loop: "{{ adcs_vulnerable_templates }}"
+  when: adcs_vulnerable_templates is defined
+  vars:
+    ansible_become: true
+    ansible_become_method: runas
+    ansible_become_user: "{{ domain_username }}"
+    ansible_become_password: "{{ vault_domain_admin_pass }}"

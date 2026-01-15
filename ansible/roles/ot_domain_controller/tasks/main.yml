@@ -57,3 +57,6 @@
       Add-DnsServerConditionalForwarderZone -Name "{{ corporate_domain }}" -MasterServers {{ corporate_dns_servers | join(',') }}
     }
   when: corporate_domain is defined and corporate_dns_servers is defined
+
+- name: Verify OT domain controller deployment
+  ansible.builtin.include_tasks: verify.yml

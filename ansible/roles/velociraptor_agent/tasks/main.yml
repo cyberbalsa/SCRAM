@@ -33,3 +33,6 @@
     name: Velociraptor
     start_mode: auto
     state: started
+
+- name: Verify Velociraptor agent deployment
+  ansible.builtin.include_tasks: verify.yml

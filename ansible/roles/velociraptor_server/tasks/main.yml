@@ -73,3 +73,6 @@
       Velociraptor GUI: https://{{ ansible_host }}:8889
       Admin user: {{ velociraptor_admin_user }}
       Client config: /etc/velociraptor/client.config.yaml
+
+- name: Verify Velociraptor server deployment
+  ansible.builtin.include_tasks: verify.yml

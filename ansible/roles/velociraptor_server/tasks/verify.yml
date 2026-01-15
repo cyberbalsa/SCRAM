@@ -1,0 +1,27 @@
+---
+# Verification tasks for velociraptor_server role
+
+- name: Verify Velociraptor service running
+  ansible.builtin.service:
+    name: velociraptor
+    state: started
+  check_mode: true
+  register: velo_check
+  failed_when: velo_check.changed
+
+- name: Verify Velociraptor frontend responding
+  ansible.builtin.uri:
+    url: "https://localhost:8889/app/index.html"
+    validate_certs: false
+    status_code: [200, 302, 303]
+    timeout: 30
+  register: velo_frontend
+  retries: 3
+  delay: 10
+  until: velo_frontend is not failed
+
+- name: Verify Velociraptor API port listening
+  ansible.builtin.wait_for:
+    port: 8001
+    host: localhost
+    timeout: 10

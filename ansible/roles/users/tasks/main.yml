@@ -32,3 +32,6 @@
   until: spn_result is not failed
   retries: 3
   delay: 30
+
+- name: Verify users deployment
+  ansible.builtin.include_tasks: verify.yml

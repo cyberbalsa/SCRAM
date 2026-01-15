@@ -1,0 +1,36 @@
+---
+# Verification tasks for users role
+
+- name: Verify users exist
+  ansible.windows.win_powershell:
+    script: |
+      $username = $args[0]
+      try {
+        $user = Get-ADUser -Identity $username
+        Write-Output "User verified: $($user.SamAccountName)"
+      } catch {
+        throw "User not found: $username - $_"
+      }
+    arguments:
+      - "{{ item.key }}"
+  loop: "{{ ad_users | dict2items }}"
+  when: ad_users is defined
+  no_log: true
+
+- name: Verify SPNs set correctly
+  ansible.windows.win_powershell:
+    script: |
+      $username = $args[0]
+      $expectedSpn = $args[1]
+      $user = Get-ADUser -Identity $username -Properties ServicePrincipalNames
+      if ($user.ServicePrincipalNames -notcontains $expectedSpn) {
+        throw "SPN '$expectedSpn' not found on user '$username'. Current SPNs: $($user.ServicePrincipalNames -join ', ')"
+      }
+      Write-Output "SPN verified: $username has $expectedSpn"
+    arguments:
+      - "{{ item.key }}"
+      - "{{ item.value.spn }}"
+  loop: "{{ ad_users | dict2items }}"
+  when:
+    - ad_users is defined
+    - item.value.spn is defined

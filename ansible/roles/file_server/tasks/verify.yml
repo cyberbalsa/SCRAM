@@ -1,0 +1,39 @@
+---
+# Verification tasks for file_server role
+
+- name: Verify SMB shares exist
+  ansible.windows.win_powershell:
+    script: |
+      $shareName = $args[0]
+      $share = Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue
+      if (-not $share) {
+        throw "SMB share not found: $shareName"
+      }
+      Write-Output "Share verified: $shareName at $($share.Path)"
+    arguments:
+      - "{{ item.name }}"
+  loop: "{{ smb_shares }}"
+
+- name: Verify share directories have content
+  ansible.windows.win_find:
+    paths: "{{ share_base_path }}\\{{ item.name }}"
+    recurse: true
+    file_type: file
+  register: share_files
+  failed_when: share_files.matched == 0
+  loop: "{{ smb_shares }}"
+  when: item.content_source is defined
+
+- name: Verify share permissions configured
+  ansible.windows.win_powershell:
+    script: |
+      $shareName = $args[0]
+      $acl = Get-SmbShareAccess -Name $shareName
+      if (-not $acl) {
+        throw "Cannot get share permissions for: $shareName"
+      }
+      $perms = $acl | ForEach-Object { "$($_.AccountName): $($_.AccessRight)" }
+      Write-Output "Share permissions for $shareName`: $($perms -join ', ')"
+    arguments:
+      - "{{ item.name }}"
+  loop: "{{ smb_shares }}"

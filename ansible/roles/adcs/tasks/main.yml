@@ -74,3 +74,6 @@
 - name: Refresh group policy
   ansible.windows.win_command: gpupdate /force
   changed_when: false
+
+- name: Verify ADCS deployment
+  ansible.builtin.include_tasks: verify.yml

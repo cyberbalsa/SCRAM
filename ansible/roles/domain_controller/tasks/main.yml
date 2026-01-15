@@ -58,3 +58,6 @@
   when: dns_forwarders is defined and dns_forwarders | length > 0
   register: dns_result
   changed_when: dns_result.rc == 0
+
+- name: Verify domain controller deployment
+  ansible.builtin.include_tasks: verify.yml

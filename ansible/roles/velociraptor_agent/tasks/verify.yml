@@ -1,0 +1,34 @@
+---
+# Verification tasks for velociraptor_agent role
+
+- name: Verify Velociraptor client service running (Windows)
+  ansible.windows.win_service:
+    name: Velociraptor
+    state: started
+  check_mode: true
+  register: velo_client_check
+  failed_when: velo_client_check.changed
+  when: ansible_os_family == 'Windows'
+
+- name: Verify Velociraptor client service running (Linux)
+  ansible.builtin.service:
+    name: velociraptor_client
+    state: started
+  check_mode: true
+  register: velo_client_linux_check
+  failed_when: velo_client_linux_check.changed
+  when: ansible_os_family != 'Windows'
+
+- name: Verify client config exists (Windows)
+  ansible.windows.win_stat:
+    path: "C:\\Program Files\\Velociraptor\\client.config.yaml"
+  register: velo_config_win
+  failed_when: not velo_config_win.stat.exists
+  when: ansible_os_family == 'Windows'
+
+- name: Verify client config exists (Linux)
+  ansible.builtin.stat:
+    path: /etc/velociraptor/client.config.yaml
+  register: velo_config_linux
+  failed_when: not velo_config_linux.stat.exists
+  when: ansible_os_family != 'Windows'

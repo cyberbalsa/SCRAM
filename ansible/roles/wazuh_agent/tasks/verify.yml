@@ -1,0 +1,41 @@
+---
+# Verification tasks for wazuh_agent role
+
+- name: Verify Wazuh agent service running (Windows)
+  ansible.windows.win_service:
+    name: WazuhSvc
+    state: started
+  check_mode: true
+  register: agent_win_check
+  failed_when: agent_win_check.changed
+  when: ansible_os_family == 'Windows'
+
+- name: Verify Wazuh agent service running (Linux)
+  ansible.builtin.service:
+    name: wazuh-agent
+    state: started
+  check_mode: true
+  register: agent_linux_check
+  failed_when: agent_linux_check.changed
+  when: ansible_os_family != 'Windows'
+
+- name: Verify agent status (Windows)
+  ansible.windows.win_powershell:
+    script: |
+      $agentControl = "C:\Program Files (x86)\ossec-agent\agent-control.exe"
+      if (-not (Test-Path $agentControl)) {
+        $agentControl = "C:\Program Files\ossec-agent\agent-control.exe"
+      }
+      if (-not (Test-Path $agentControl)) {
+        throw "Wazuh agent-control not found"
+      }
+      $status = & $agentControl -s 2>&1
+      Write-Output "Agent status: $status"
+  when: ansible_os_family == 'Windows'
+
+- name: Verify agent status (Linux)
+  ansible.builtin.command:
+    cmd: /var/ossec/bin/agent_control -s
+  register: agent_status_linux
+  changed_when: false
+  when: ansible_os_family != 'Windows'

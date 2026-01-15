@@ -1,0 +1,28 @@
+---
+# Verification tasks for adcs role
+
+- name: Verify Certificate Services running
+  ansible.windows.win_service:
+    name: CertSvc
+    state: started
+  check_mode: true
+  register: certsvc_check
+  failed_when: certsvc_check.changed
+
+- name: Verify CA responding to ping
+  ansible.windows.win_powershell:
+    script: |
+      $result = certutil -ping 2>&1
+      if ($LASTEXITCODE -ne 0) {
+        throw "CA not responding: $result"
+      }
+      Write-Output "CA responding: $result"
+
+- name: Verify CA configuration
+  ansible.windows.win_powershell:
+    script: |
+      $ca = certutil -CAInfo 2>&1
+      if ($LASTEXITCODE -ne 0) {
+        throw "Cannot get CA info: $ca"
+      }
+      Write-Output "CA info retrieved successfully"

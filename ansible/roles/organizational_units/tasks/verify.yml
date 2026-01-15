@@ -1,0 +1,20 @@
+---
+# Verification tasks for organizational_units role
+
+- name: Verify OUs exist
+  ansible.windows.win_powershell:
+    script: |
+      $ouPath = "{{ item.path }}"
+      $ouName = "{{ item.name }}"
+      $fullDN = "OU=$ouName,$ouPath"
+      try {
+        $ou = Get-ADOrganizationalUnit -Identity $fullDN
+        Write-Output "OU verified: $($ou.DistinguishedName)"
+      } catch {
+        throw "OU not found: $fullDN - $_"
+      }
+    arguments:
+      - "{{ item.name }}"
+      - "{{ item.path }}"
+  loop: "{{ organizational_units }}"
+  when: organizational_units is defined

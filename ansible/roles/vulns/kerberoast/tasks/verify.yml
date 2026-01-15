@@ -1,0 +1,23 @@
+---
+# Verification tasks for kerberoast vulnerability
+# Actually requests TGS tickets to verify accounts are kerberoastable
+
+- name: Verify kerberoastable accounts - request TGS ticket
+  ansible.windows.win_powershell:
+    script: |
+      Add-Type -AssemblyName System.IdentityModel
+      $spn = $args[0]
+      $user = $args[1]
+      try {
+        $token = New-Object System.IdentityModel.Tokens.KerberosRequestorSecurityToken -ArgumentList $spn
+        if ($token) {
+          Write-Output "KERBEROASTABLE VERIFIED: $user ($spn) - TGS ticket obtained"
+        }
+      } catch {
+        throw "KERBEROAST FAILED for $user ($spn): Cannot request TGS ticket - $_"
+      }
+    arguments:
+      - "{{ item.spn }}"
+      - "{{ item.user }}"
+  loop: "{{ kerberoast_accounts }}"
+  when: kerberoast_accounts is defined

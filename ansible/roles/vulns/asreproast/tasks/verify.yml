@@ -1,0 +1,17 @@
+---
+# Verification tasks for asreproast vulnerability
+# Confirms preauth is disabled making accounts AS-REP roastable
+
+- name: Verify asreproastable accounts - check preauth disabled
+  ansible.windows.win_powershell:
+    script: |
+      $username = $args[0]
+      $user = Get-ADUser -Identity $username -Properties DoesNotRequirePreAuth
+      if ($user.DoesNotRequirePreAuth -ne $true) {
+        throw "ASREPROAST FAILED for $username: Preauth is ENABLED (DoesNotRequirePreAuth = $($user.DoesNotRequirePreAuth))"
+      }
+      Write-Output "ASREPROASTABLE VERIFIED: $username - Preauth disabled"
+    arguments:
+      - "{{ item }}"
+  loop: "{{ asreproast_users }}"
+  when: asreproast_users is defined

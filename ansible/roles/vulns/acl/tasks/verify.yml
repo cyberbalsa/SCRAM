@@ -1,0 +1,72 @@
+---
+# Verification tasks for ACL vulnerabilities
+# Queries ACLs to confirm vulnerable ACEs exist
+
+- name: Verify vulnerable ACLs exist
+  ansible.windows.win_powershell:
+    script: |
+      Import-Module ActiveDirectory
+      Set-Location AD:
+
+      $principal = $args[0]
+      $targetName = $args[1]
+      $expectedRight = $args[2]
+
+      # Extended rights mapping (must match main.yml)
+      $extendedRightNames = @{
+        "Ext-User-Force-Change-Password" = "ExtendedRight"
+        "Ext-Write-Self-Membership" = "WriteProperty"
+        "Ext-Self-Self-Membership" = "Self"
+      }
+
+      # Map extended right to actual AD right for verification
+      if ($extendedRightNames.ContainsKey($expectedRight)) {
+        $verifyRight = $extendedRightNames[$expectedRight]
+      } else {
+        $verifyRight = $expectedRight
+      }
+
+      # Find target object - try DN first, then SamAccountName, then Name
+      $target = $null
+      try {
+        $target = Get-ADObject -Identity $targetName -ErrorAction Stop
+      } catch {
+        $target = Get-ADObject -Filter "SamAccountName -eq '$targetName'" -ErrorAction SilentlyContinue
+        if (-not $target) {
+          $target = Get-ADObject -Filter "Name -eq '$targetName'" -ErrorAction SilentlyContinue
+        }
+      }
+
+      if (-not $target) {
+        throw "ACL TARGET NOT FOUND: $targetName"
+      }
+
+      # Get ACL
+      $acl = Get-Acl -Path $target.DistinguishedName
+
+      # Find matching ACE
+      $found = $acl.Access | Where-Object {
+        $_.IdentityReference -match [regex]::Escape($principal) -and
+        $_.ActiveDirectoryRights -match $verifyRight -and
+        $_.AccessControlType -eq 'Allow'
+      }
+
+      if (-not $found) {
+        $allAces = $acl.Access | Where-Object { $_.IdentityReference -match [regex]::Escape($principal) } |
+          ForEach-Object { "$($_.ActiveDirectoryRights)" } | Select-Object -Unique
+        $foundRights = if ($allAces) { $allAces -join ', ' } else { 'none' }
+        throw "ACL VERIFICATION FAILED: $principal does not have $expectedRight ($verifyRight) on $targetName. Found rights: $foundRights"
+      }
+
+      Write-Output "ACL VERIFIED: $principal has $expectedRight on $targetName"
+    arguments:
+      - "{{ item.for }}"
+      - "{{ item.to }}"
+      - "{{ item.right }}"
+  loop: "{{ vulnerable_acls }}"
+  when: vulnerable_acls is defined
+  vars:
+    ansible_become: true
+    ansible_become_method: runas
+    ansible_become_user: "{{ domain_username }}"
+    ansible_become_password: "{{ domain_password }}"

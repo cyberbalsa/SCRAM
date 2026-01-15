@@ -1,0 +1,38 @@
+---
+# Verification tasks for groups role
+
+- name: Verify groups exist
+  ansible.windows.win_powershell:
+    script: |
+      $groupName = $args[0]
+      try {
+        $group = Get-ADGroup -Identity $groupName
+        Write-Output "Group verified: $($group.SamAccountName)"
+      } catch {
+        throw "Group not found: $groupName - $_"
+      }
+    arguments:
+      - "{{ item.name }}"
+  loop: "{{ ad_groups }}"
+  when: ad_groups is defined
+
+- name: Verify group membership
+  ansible.windows.win_powershell:
+    script: |
+      $groupName = $args[0]
+      $expectedMembers = $args[1] -split ','
+      $members = Get-ADGroupMember -Identity $groupName | Select-Object -ExpandProperty SamAccountName
+      foreach ($expected in $expectedMembers) {
+        if ($expected -and $members -notcontains $expected) {
+          throw "Member '$expected' not in group '$groupName'. Current members: $($members -join ', ')"
+        }
+      }
+      Write-Output "Group membership verified: $groupName"
+    arguments:
+      - "{{ item.name }}"
+      - "{{ item.members | default([]) | join(',') }}"
+  loop: "{{ ad_group_members }}"
+  when:
+    - ad_group_members is defined
+    - item.members is defined
+    - item.members | length > 0

@@ -52,3 +52,6 @@
     name: wazuh-manager
     state: started
     enabled: true
+
+- name: Verify Wazuh server deployment
+  ansible.builtin.include_tasks: verify.yml
