@@ -1,0 +1,9 @@
+---
+# Domain Controller role defaults
+domain_name: "esn.local"
+domain_netbios: "ESN"
+forest_mode: "WinThreshold"
+domain_mode: "WinThreshold"
+dns_forwarders:
+  - "8.8.8.8"
+  - "8.8.4.4"

@@ -1,0 +1,50 @@
+---
+- name: Install AD-Domain-Services feature
+  ansible.windows.win_feature:
+    name: AD-Domain-Services
+    include_management_tools: true
+    include_sub_features: true
+    state: present
+  register: ad_feature
+
+- name: Install DNS feature
+  ansible.windows.win_feature:
+    name: DNS
+    include_management_tools: true
+    state: present
+
+- name: Create AD Forest
+  microsoft.ad.domain:
+    dns_domain_name: "{{ domain_name }}"
+    domain_netbios_name: "{{ domain_netbios }}"
+    safe_mode_password: "{{ vault_safe_mode_pass }}"
+    forest_mode: "{{ forest_mode | default('WinThreshold') }}"
+    domain_mode: "{{ domain_mode | default('WinThreshold') }}"
+    reboot: true
+  register: domain_creation
+
+- name: Reboot after domain creation
+  ansible.windows.win_reboot:
+    reboot_timeout: 600
+  when: domain_creation.reboot_required | default(false)
+
+- name: Wait for AD services
+  ansible.windows.win_shell: |
+    $attempts = 0
+    while ($attempts -lt 30) {
+      try {
+        Get-ADDomain
+        exit 0
+      } catch {
+        Start-Sleep -Seconds 10
+        $attempts++
+      }
+    }
+    exit 1
+  retries: 3
+  delay: 30
+
+- name: Configure DNS forwarders
+  ansible.windows.win_shell: |
+    Set-DnsServerForwarder -IPAddress @({{ dns_forwarders | map('regex_replace', '^(.*)$', '"\\1"') | join(',') }}) -PassThru
+  when: dns_forwarders is defined
