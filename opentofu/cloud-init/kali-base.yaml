@@ -1,21 +1,2 @@
 #cloud-config
-package_update: true
-package_upgrade: false
-
-packages:
-  - vim
-  - tmux
-  - net-tools
-
-write_files:
-  - path: /etc/motd
-    content: |
-      ╔═══════════════════════════════════════════════════════════════╗
-      ║  SCRAM Red Team Attack Box                                    ║
-      ║  Empire State Nuclear - Authorized Testing Only               ║
-      ╚═══════════════════════════════════════════════════════════════╝
-
-runcmd:
-  - echo "Red team box ready"
-
-final_message: "Red team attack box ready."
+final_message: "Red team attack box ready"

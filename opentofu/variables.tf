@@ -91,16 +91,16 @@ variable "keypair" {
 
 # Windows credentials
 variable "windows_admin_user" {
-  description = "Windows local admin username"
+  description = "Windows admin username"
   type        = string
-  default     = "Administrator"
+  default     = "cyberrange"
 }
 
 variable "windows_admin_pass" {
-  description = "Windows local admin password"
+  description = "Windows admin password"
   type        = string
   sensitive   = true
-  default     = "ESNuclear2025!"
+  default     = "Cyberrange123!"
 }
 
 # Dynamic counts
