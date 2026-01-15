@@ -1,0 +1,30 @@
+# Worktrees
+.worktrees/
+
+# Terraform/OpenTofu
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars.local
+
+# Ansible
+*.retry
+ansible/inventory/hosts.yml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+*.pem
+*.key
+*-openrc.sh
+vault.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
