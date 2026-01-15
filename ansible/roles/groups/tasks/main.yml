@@ -25,3 +25,6 @@
   until: membership_result is not failed
   retries: 3
   delay: 30
+
+- name: Verify groups deployment
+  ansible.builtin.include_tasks: verify.yml
