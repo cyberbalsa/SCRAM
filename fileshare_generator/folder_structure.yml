@@ -1,0 +1,201 @@
+# ESN Folder Structure
+# Defines the directory tree for each file share
+
+---
+corporate:
+  # Main departmental share on ESN-HQ-FS01
+  Corporate:
+    HR:
+      - "Benefits 2024/"
+      - "Benefits 2023/"
+      - "Old Benefits/"
+      - "Onboarding/"
+      - "Terminations/"
+      - "Employee Records/"
+      - "Org Charts/"
+      - "Recruiting/"
+      - "Compensation/"
+      - "Labor Relations/"
+      - "Kathy's Folder/"          # Departed HR director
+    Finance:
+      AP: []
+      AR: []
+      Budgets:
+        - "FY2024/"
+        - "FY2023/"
+        - "FY2022 FINAL/"
+        - "FY2022 FINAL (2)/"
+        - "FY2022 FINAL USE THIS ONE/"
+      Audits: []
+      "Vendor Contracts": []
+      "Credit Card Receipts": []
+    Legal:
+      Contracts: []
+      "NRC Correspondence": []
+      "Litigation Hold - DO NOT DELETE": []
+      M&A:
+        "Project Lighthouse": []
+    Engineering:
+      "Grid Operations": []
+      "Transmission Planning": []
+      "Substation Docs": []
+      "SCADA_OLD - DONT USE": []   # Legacy OT docs
+      "OT_Integration": []
+    Executive:
+      "Board Meetings": []
+      "Strategic Planning": []
+      Misc: []
+    IT:
+      Infrastructure: []
+      Security:
+        Incidents: []
+        Training: []
+      Scripts: []
+      "AD Administration":
+        Old: []
+      Helpdesk: []
+      "Remote Access": []
+      "Change Management": []
+      "Disaster Recovery": []
+    Shared:
+      Templates: []
+      "Company Photos": []
+      "Holiday Party 2023": []
+      "New Folder (3)": []         # Classic abandoned folder
+    "PlantSync_Backup": []         # Failed sync from 2022
+
+  # IT-only share
+  IT:
+    Scripts: []
+    "AD Administration":
+      Old: []
+      Current: []
+    Infrastructure: []
+    Security:
+      Incidents: []
+      Training: []
+    Helpdesk: []
+    "Remote Access": []
+    "Change Management": []
+    "Disaster Recovery": []
+
+  # Public dumping ground
+  Public:
+    Announcements: []
+    "Company Events": []
+    "Lost and Found": []
+    Misc: []
+
+seneca_falls:
+  PlantDocs:
+    "Control Room":
+      "Shift Logs": []
+      Procedures:
+        "Normal Operations": []
+        Emergency: []
+        "Annunciator Response": []
+        "OLD PROCEDURES - DO NOT USE": []
+      "Operator Rounds": []
+      "Turnover Sheets": []
+    Maintenance:
+      "Work Orders": []
+      "PM Schedules": []
+      "Valve Lineups": []
+      "Contractor Docs": []
+      "Outage 2024":
+        Schedule: []
+        Contracts: []
+        "Contractor Badges": []
+    "Health Physics":
+      Dosimetry: []
+      "Contamination Surveys": []
+      RWP: []
+      "Source Inventory": []
+    Chemistry:
+      "Lab Results": []
+      "Water Treatment": []
+      "Sample Schedules": []
+    Training:
+      "Lesson Plans": []
+      "Simulator Scenarios": []
+      "Operator Quals": []
+      "NRC Exam Prep": []
+    "Emergency Response":
+      "ERO Roster": []
+      "Drill Reports": []
+      "FEMA Correspondence": []
+    Security:
+      "Access Lists": []
+      "Badge Requests": []
+      "Vehicle Permits": []
+      FFD: []
+    "HQ_Mirror": []                # Broken sync from corporate
+    "Mike_Retirement_Backup": []   # Retired engineer's files
+
+  Engineering:
+    Drawings: []
+    Calculations: []
+    "Design Changes": []
+    "System Descriptions": []
+    Vendor: []
+
+mohawk_ridge:
+  PlantDocs:
+    "Control Room":
+      "Shift Logs": []
+      Procedures:
+        "Normal Operations": []
+        Emergency: []
+        "Annunciator Response": []
+        "OLD PROCEDURES - DO NOT USE": []
+      "Operator Rounds": []
+      "Turnover Sheets": []
+    Maintenance:
+      "Work Orders": []
+      "PM Schedules": []
+      "Valve Lineups": []
+      "Contractor Docs": []
+    "Health Physics":
+      Dosimetry: []
+      "Contamination Surveys": []
+      RWP: []
+    Chemistry:
+      "Lab Results": []
+      "Water Treatment": []
+    Training:
+      "Lesson Plans": []
+      "Simulator Scenarios": []
+    "Emergency Response":
+      "ERO Roster": []
+      "Drill Reports": []
+    Security:
+      "Access Lists": []
+      "Badge Requests": []
+      FFD: []
+    "SenecaFalls_Copy": []         # Manual backup attempt
+    "Licensing_Project_2019": []   # Abandoned project
+    "Temp": []                     # Files from 2017
+
+  Engineering:
+    Drawings: []
+    Calculations: []
+    "Design Changes": []
+    Vendor: []
+
+# Chaos artifacts to scatter
+chaos_artifacts:
+  empty_folders:
+    - "New Folder/"
+    - "New Folder (2)/"
+    - "Untitled Folder/"
+    - "temp/"
+    - "OLD/"
+    - "Archive/"
+    - "DO NOT DELETE/"
+
+  temp_files:
+    - "~$*.docx"
+    - "~$*.xlsx"
+    - "Thumbs.db"
+    - ".DS_Store"
+    - "desktop.ini"
