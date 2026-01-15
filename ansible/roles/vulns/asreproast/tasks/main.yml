@@ -1,0 +1,24 @@
+---
+- name: Disable Kerberos preauth for AS-REP roasting
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$Username
+      )
+      try {
+        $user = Get-ADUser -Identity $Username -Properties DoesNotRequirePreAuth
+        if (-not $user.DoesNotRequirePreAuth) {
+          Set-ADAccountControl -Identity $Username -DoesNotRequirePreAuth $true
+          $Ansible.Changed = $true
+        } else {
+          $Ansible.Changed = $false
+        }
+      } catch {
+        Write-Error "Failed to set DONT_REQ_PREAUTH: $_"
+        exit 1
+      }
+    parameters:
+      Username: "{{ item }}"
+  loop: "{{ asreproast_users }}"
+  when: asreproast_users is defined

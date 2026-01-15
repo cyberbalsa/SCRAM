@@ -1,0 +1,7 @@
+---
+# Users vulnerable to AS-REP roasting (DONT_REQ_PREAUTH)
+# asreproast_users:
+#   - d.contractor
+#   - temp_admin
+
+asreproast_users: []
