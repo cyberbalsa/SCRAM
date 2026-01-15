@@ -4,15 +4,16 @@
     that:
       - trust_target_domain is defined
       - trust_target_dns_servers is defined
-      - vault_trust_password is defined
-    fail_msg: "Required variables trust_target_domain, trust_target_dns_servers, and vault_trust_password must be defined"
+      - trust_remote_admin is defined
+      - trust_remote_admin_password is defined
+    fail_msg: "Required variables trust_target_domain, trust_target_dns_servers, trust_remote_admin, and trust_remote_admin_password must be defined"
 
 - name: Add conditional forwarder for target domain
   ansible.windows.win_shell: |
     try {
       $zone = Get-DnsServerZone -Name "{{ trust_target_domain }}" -ErrorAction SilentlyContinue
       if (-not $zone) {
-        Add-DnsServerConditionalForwarderZone -Name "{{ trust_target_domain }}" -MasterServers @({{ trust_target_dns_servers | map('quote') | join(',') }})
+        Add-DnsServerConditionalForwarderZone -Name "{{ trust_target_domain }}" -MasterServers @("{{ trust_target_dns_servers | join('","') }}")
         Write-Output "Created conditional forwarder"
       } else {
         Write-Output "Conditional forwarder already exists"
@@ -24,28 +25,39 @@
   register: dns_forwarder_result
   changed_when: "'Created' in dns_forwarder_result.stdout"
 
-- name: Create two-way forest trust
+- name: Flush and renew DNS before trust creation
   ansible.windows.win_shell: |
-    try {
-      $trustExists = Get-ADTrust -Filter "Name -eq '{{ trust_target_domain }}'" -ErrorAction SilentlyContinue
-      if (-not $trustExists) {
-        $securePassword = ConvertTo-SecureString "{{ vault_trust_password }}" -AsPlainText -Force
-        New-ADTrust -Name "{{ trust_target_domain }}" `
-          -Direction Bidirectional `
-          -TrustType Forest `
-          -RemoteDomain "{{ trust_target_domain }}" `
-          -TrustPassword $securePassword
-        Write-Output "Created forest trust"
-      } else {
+    ipconfig /flushdns
+    ipconfig /renew
+  changed_when: false
+
+- name: Create two-way forest trust
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+          [String]$RemoteForest,
+          [String]$RemoteAdmin,
+          [String]$RemoteAdminPassword
+      )
+      $localforest = [System.DirectoryServices.ActiveDirectory.Forest]::getCurrentForest()
+      try {
+        $localForest.GetTrustRelationship($RemoteForest)
+        $Ansible.Changed = $false
         Write-Output "Forest trust already exists"
+      } catch [System.DirectoryServices.ActiveDirectory.ActiveDirectoryObjectNotFoundException] {
+        $Ansible.Changed = $true
+        $remoteContext = New-Object -TypeName "System.DirectoryServices.ActiveDirectory.DirectoryContext" -ArgumentList @("Forest", $RemoteForest, $RemoteAdmin, $RemoteAdminPassword)
+        $distantForest = [System.DirectoryServices.ActiveDirectory.Forest]::getForest($remoteContext)
+        $localForest.CreateTrustRelationship($distantForest, "Bidirectional")
+        Write-Output "Created forest trust"
       }
-    } catch {
-      Write-Error "Failed to create forest trust: $_"
-      exit 1
-    }
+    error_action: stop
+    parameters:
+      RemoteForest: "{{ trust_target_domain }}"
+      RemoteAdmin: "{{ trust_remote_admin }}"
+      RemoteAdminPassword: "{{ trust_remote_admin_password }}"
   register: trust_result
-  changed_when: "'Created' in trust_result.stdout"
-  no_log: true
 
 - name: Verify forest trust deployment
   ansible.builtin.include_tasks: verify.yml

@@ -1,2 +1,116 @@
 #cloud-config
-final_message: "Red team attack box ready"
+# GOAD Kali Linux Cloud-Init Configuration
+# Student workstation with xrdp for remote desktop access
+
+# Upgrade packages on first boot
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+
+# Install required packages
+packages:
+  - xrdp
+  - xfce4
+  - xfce4-goodies
+  - dbus-x11
+  - openssh-server
+  - net-tools
+  - curl
+  - wget
+  - git
+  - vim
+  - tmux
+  - htop
+
+# Create cyberrange user
+users:
+  - name: cyberrange
+    gecos: Cyber Range User
+    groups: [sudo, users, kali-trusted]
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: $6$rounds=4096$randomsalt$LhMl8.oOVP8Xg7f0.8QFvC3jvBMJz9XhxVpU6kF8qH3HvYh9V6mKzP6Jp8GHh.8Hx4vQM5JLhv8TZf5VnFJ0v1
+
+# Write files
+write_files:
+  # Configure xrdp to use xfce4
+  - path: /etc/xrdp/startwm.sh
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      unset DBUS_SESSION_BUS_ADDRESS
+      unset XDG_RUNTIME_DIR
+      if [ -r /etc/default/locale ]; then
+        . /etc/default/locale
+        export LANG LANGUAGE
+      fi
+      exec startxfce4
+
+  # Configure xrdp for better performance
+  - path: /etc/xrdp/xrdp.ini.patch
+    permissions: '0644'
+    content: |
+      # Patch to apply to xrdp.ini for better performance
+      # max_bpp=24
+
+  # SSH banner
+  - path: /etc/ssh/banner
+    permissions: '0644'
+    content: |
+      =====================================
+       GOAD Lab - Kali Workstation
+       Authorized users only
+      =====================================
+
+  # MOTD
+  - path: /etc/motd
+    permissions: '0644'
+    content: |
+
+      =====================================
+       Welcome to GOAD Kali Workstation
+      =====================================
+
+      Default credentials: cyberrange / Cyberrange123!
+
+      GOAD Network: 192.168.X.0/24
+        - DC01 (sevenkingdoms.local): .10
+        - DC02 (north.sevenkingdoms.local): .11
+        - DC03 (essos.local): .12
+        - SRV02: .22
+        - SRV03: .23
+
+      Happy Hacking!
+
+
+# Run commands on first boot
+runcmd:
+  # Set cyberrange password (plaintext for simplicity)
+  - echo 'cyberrange:Cyberrange123!' | chpasswd
+
+  # Enable and configure SSH
+  - systemctl enable ssh
+  - systemctl start ssh
+  - sed -i 's/^#PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - systemctl restart ssh
+
+  # Enable and start xrdp
+  - systemctl enable xrdp
+  - systemctl start xrdp
+
+  # Add xrdp user to ssl-cert group
+  - usermod -a -G ssl-cert xrdp
+
+  # Configure xrdp for xfce4
+  - echo "xfce4-session" > /home/cyberrange/.xsession
+  - chown cyberrange:cyberrange /home/cyberrange/.xsession
+
+  # Set timezone
+  - timedatectl set-timezone America/New_York
+
+  # Log completion
+  - echo "GOAD Kali cloud-init complete" >> /var/log/cloud-init-output.log
+
+# Final message
+final_message: "GOAD Kali workstation ready after $UPTIME seconds"

@@ -1,8 +1,115 @@
 ---
-- name: Configure esn-ot.local Domain Controllers
-  hosts: sf_domain_controllers:mr_domain_controllers
+# Phase 3: Domain Controllers for esn-ot.local (OT/ICS network)
+# Creates separate forest for operational technology network
+#
+# Credentials from config.json:
+#   safe_mode_password: S@feM0de2025!
+#   domain_admin (early): ot.admin / OTAdmin2025!
+
+- name: Promote Seneca Falls DC (ESN-SF-DC01)
+  hosts: ESN-SF-DC01
   gather_facts: true
+  vars:
+    domain_name: "esn-ot.local"
+    domain_netbios: "ESNOT"
+    vault_safe_mode_pass: "S@feM0de2025!"
+    corporate_domain: "esn.local"
+    corporate_dns_servers:
+      - "10.10.10.11"
+    dns_forwarders:
+      - "10.10.10.11"
+      - "8.8.8.8"
+  roles:
+    - role: ot_domain_controller
+
+- name: Create early domain admin for OT DC operations
+  hosts: ESN-SF-DC01
+  gather_facts: false
+  vars:
+    domain_admin_user: "ot.admin"
+    domain_admin_pass: "OTAdmin2025!"
   tasks:
-    - name: OT DC configuration placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement DC promotion for esn-ot.local"
+    - name: Ensure OT OU structure exists
+      microsoft.ad.ou:
+        name: "{{ item.name }}"
+        path: "{{ item.path }}"
+        state: present
+      loop:
+        - { name: "Operations", path: "DC=esn-ot,DC=local" }
+        - { name: "ServiceAccounts", path: "DC=esn-ot,DC=local" }
+
+    - name: Create ot.admin domain admin account
+      microsoft.ad.user:
+        name: "{{ domain_admin_user }}"
+        firstname: "OT"
+        surname: "Administrator"
+        password: "{{ domain_admin_pass }}"
+        upn: "{{ domain_admin_user }}@esn-ot.local"
+        path: "OU=Operations,DC=esn-ot,DC=local"
+        state: present
+        groups:
+          add:
+            - Domain Admins
+      register: admin_user
+      failed_when: false
+
+- name: Promote Mohawk Ridge DC (ESN-MR-DC01)
+  hosts: ESN-MR-DC01
+  gather_facts: true
+  vars:
+    domain_name: "esn-ot.local"
+    domain_netbios: "ESNOT"
+    domain_admin_user: "ot.admin@esn-ot.local"
+    domain_admin_pass: "OTAdmin2025!"
+    safe_mode_pass: "S@feM0de2025!"
+    domain_dns_servers:
+      - "{{ hostvars['ESN-SF-DC01']['internal_ip'] }}"
+    corporate_domain: "esn.local"
+    corporate_dns_servers:
+      - "10.10.10.11"
+  tasks:
+    - name: Set DNS to point to SF DC
+      ansible.windows.win_dns_client:
+        adapter_names: '*'
+        dns_servers: "{{ domain_dns_servers }}"
+
+    - name: Install AD-Domain-Services feature
+      ansible.windows.win_feature:
+        name: AD-Domain-Services
+        include_management_tools: true
+        include_sub_features: true
+        state: present
+
+    - name: Install DNS feature
+      ansible.windows.win_feature:
+        name: DNS
+        include_management_tools: true
+        state: present
+
+    - name: Promote as additional OT Domain Controller
+      microsoft.ad.domain_controller:
+        dns_domain_name: "{{ domain_name }}"
+        domain_admin_user: "{{ domain_admin_user }}"
+        domain_admin_password: "{{ domain_admin_pass }}"
+        safe_mode_password: "{{ safe_mode_pass }}"
+        state: domain_controller
+        reboot: true
+      register: dc_promotion
+
+    - name: Configure DNS conditional forwarder to corporate
+      ansible.windows.win_shell: |
+        $zone = Get-DnsServerZone -Name "{{ corporate_domain }}" -ErrorAction SilentlyContinue
+        if (-not $zone) {
+          Add-DnsServerConditionalForwarderZone -Name "{{ corporate_domain }}" -MasterServers {{ corporate_dns_servers | join(',') }}
+        }
+      when: dc_promotion.changed | default(false)
+
+    - name: Wait for AD replication
+      ansible.windows.win_shell: |
+        repadmin /syncall /A /e
+      register: repl_result
+      retries: 3
+      delay: 30
+      until: repl_result.rc == 0
+      changed_when: false
+      when: dc_promotion.changed | default(false)

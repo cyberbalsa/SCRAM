@@ -53,11 +53,12 @@
 
 - name: Configure DNS forwarders
   ansible.windows.win_shell: |
-    $forwarders = @({{ dns_forwarders | map('quote') | join(',') }})
+    $forwarders = @("{{ dns_forwarders | join('","') }}")
     Set-DnsServerForwarder -IPAddress $forwarders -PassThru
   when: dns_forwarders is defined and dns_forwarders | length > 0
   register: dns_result
   changed_when: dns_result.rc == 0
+  failed_when: false  # Non-critical - domain is functional without forwarders
 
 - name: Verify domain controller deployment
   ansible.builtin.include_tasks: verify.yml

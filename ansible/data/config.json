@@ -1,0 +1,368 @@
+{
+  "lab": {
+    "credentials": {
+      "local_admin_password": "Cyberrange123!",
+      "domain_admin_password": "D0m@inAdm!n2025",
+      "safe_mode_password": "S@feM0de2025!",
+      "trust_password": "Tru$tP@ss2025",
+      "default_user_password": "User2025!"
+    },
+    "hosts": {
+      "ESN-HQ-DC01": {
+        "hostname": "ESN-HQ-DC01",
+        "type": "dc",
+        "dc_role": "primary",
+        "domain": "esn.local",
+        "site": "Albany-HQ",
+        "local_groups": {
+          "Administrators": ["ESN\\Domain Admins"],
+          "Remote Desktop Users": ["ESN\\IT Staff"]
+        }
+      },
+      "ESN-HQ-DC02": {
+        "hostname": "ESN-HQ-DC02",
+        "type": "dc",
+        "dc_role": "secondary",
+        "domain": "esn.local",
+        "site": "Albany-HQ",
+        "local_groups": {
+          "Administrators": ["ESN\\Domain Admins"]
+        }
+      },
+      "ESN-HQ-FS01": {
+        "hostname": "ESN-HQ-FS01",
+        "type": "server",
+        "role": "file_server",
+        "domain": "esn.local",
+        "vulns": ["unconstrained_delegation"]
+      },
+      "ESN-HQ-EX01": {
+        "hostname": "ESN-HQ-EX01",
+        "type": "server",
+        "role": "exchange",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-WS01": {
+        "hostname": "ESN-HQ-WS01",
+        "type": "workstation",
+        "domain": "esn.local",
+        "vulns": ["constrained_delegation"],
+        "vulns_vars": {
+          "constrained_delegation": {
+            "spns": ["cifs/ESN-HQ-DC01.esn.local"]
+          }
+        }
+      },
+      "ESN-HQ-JMP01": {
+        "hostname": "ESN-HQ-JMP01",
+        "type": "workstation",
+        "role": "jump_server",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-IR01": {
+        "hostname": "ESN-HQ-IR01",
+        "type": "workstation",
+        "role": "ir_workstation",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-IR02": {
+        "hostname": "ESN-HQ-IR02",
+        "type": "workstation",
+        "role": "ir_workstation",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-IR03": {
+        "hostname": "ESN-HQ-IR03",
+        "type": "workstation",
+        "role": "ir_workstation",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-IR04": {
+        "hostname": "ESN-HQ-IR04",
+        "type": "workstation",
+        "role": "ir_workstation",
+        "domain": "esn.local"
+      },
+      "ESN-HQ-IR05": {
+        "hostname": "ESN-HQ-IR05",
+        "type": "workstation",
+        "role": "ir_workstation",
+        "domain": "esn.local"
+      },
+      "ESN-SF-DC01": {
+        "hostname": "ESN-SF-DC01",
+        "type": "dc",
+        "dc_role": "primary",
+        "domain": "esn-ot.local",
+        "site": "SenecaFalls"
+      },
+      "ESN-SF-HIST01": {
+        "hostname": "ESN-SF-HIST01",
+        "type": "server",
+        "role": "historian",
+        "domain": "esn-ot.local"
+      },
+      "ESN-SF-SEC01": {
+        "hostname": "ESN-SF-SEC01",
+        "type": "server",
+        "role": "security",
+        "domain": "esn-ot.local"
+      },
+      "ESN-SF-EWS01": {
+        "hostname": "ESN-SF-EWS01",
+        "type": "workstation",
+        "role": "engineering_workstation",
+        "domain": "esn-ot.local"
+      },
+      "ESN-SF-HMI01": {
+        "hostname": "ESN-SF-HMI01",
+        "type": "workstation",
+        "role": "hmi",
+        "domain": "esn-ot.local"
+      },
+      "ESN-SF-OPS01": {
+        "hostname": "ESN-SF-OPS01",
+        "type": "workstation",
+        "role": "operator_console",
+        "domain": "esn-ot.local"
+      },
+      "ESN-MR-DC01": {
+        "hostname": "ESN-MR-DC01",
+        "type": "dc",
+        "dc_role": "secondary",
+        "domain": "esn-ot.local",
+        "site": "MohawkRidge"
+      },
+      "ESN-MR-HIST01": {
+        "hostname": "ESN-MR-HIST01",
+        "type": "server",
+        "role": "historian",
+        "domain": "esn-ot.local"
+      },
+      "ESN-MR-SEC01": {
+        "hostname": "ESN-MR-SEC01",
+        "type": "server",
+        "role": "security",
+        "domain": "esn-ot.local"
+      },
+      "ESN-MR-EWS01": {
+        "hostname": "ESN-MR-EWS01",
+        "type": "workstation",
+        "role": "engineering_workstation",
+        "domain": "esn-ot.local"
+      },
+      "ESN-MR-HMI01": {
+        "hostname": "ESN-MR-HMI01",
+        "type": "workstation",
+        "role": "hmi",
+        "domain": "esn-ot.local"
+      },
+      "ESN-MR-OPS01": {
+        "hostname": "ESN-MR-OPS01",
+        "type": "workstation",
+        "role": "operator_console",
+        "domain": "esn-ot.local"
+      }
+    },
+    "domains": {
+      "esn.local": {
+        "dc": "ESN-HQ-DC01",
+        "netbios_name": "ESN",
+        "domain_dn": "DC=esn,DC=local",
+        "forest_mode": "WinThreshold",
+        "domain_mode": "WinThreshold",
+        "dns_forwarders": ["8.8.8.8", "8.8.4.4"],
+        "sites": {
+          "Albany-HQ": {"subnet": "10.10.10.0/24"}
+        },
+        "adcs": {
+          "ca_common_name": "ESN-ROOT-CA",
+          "templates": {
+            "ESC1": {
+              "name": "ESN-VulnTemplate",
+              "enrollee_supplies_subject": true,
+              "enroll_groups": ["Domain Users"]
+            }
+          }
+        },
+        "organisation_units": {
+          "Corporate": {"path": "DC=esn,DC=local"},
+          "IT": {"path": "OU=Corporate,DC=esn,DC=local"},
+          "Finance": {"path": "OU=Corporate,DC=esn,DC=local"},
+          "Executive": {"path": "OU=Corporate,DC=esn,DC=local"},
+          "ServiceAccounts": {"path": "DC=esn,DC=local"},
+          "Contractors": {"path": "DC=esn,DC=local"}
+        },
+        "groups": {
+          "global": {
+            "IT Staff": {
+              "path": "OU=IT,OU=Corporate,DC=esn,DC=local",
+              "description": "IT Department Staff"
+            },
+            "Finance Users": {
+              "path": "OU=Finance,OU=Corporate,DC=esn,DC=local",
+              "description": "Finance Department Users"
+            },
+            "Executive Team": {
+              "path": "OU=Executive,OU=Corporate,DC=esn,DC=local",
+              "description": "Executive Leadership"
+            },
+            "Contractors": {
+              "path": "OU=Contractors,DC=esn,DC=local",
+              "description": "External Contractors"
+            }
+          }
+        },
+        "users": {
+          "j.admin": {
+            "firstname": "James",
+            "surname": "Administrator",
+            "password": "ITAdmin2025!",
+            "path": "OU=IT,OU=Corporate,DC=esn,DC=local",
+            "description": "IT Administrator",
+            "groups": ["IT Staff", "Domain Admins"]
+          },
+          "t.helpdesk": {
+            "firstname": "Thomas",
+            "surname": "Helpdesk",
+            "password": "Helpdesk2025!",
+            "path": "OU=IT,OU=Corporate,DC=esn,DC=local",
+            "description": "IT Helpdesk",
+            "groups": ["IT Staff"]
+          },
+          "s.accountant": {
+            "firstname": "Sarah",
+            "surname": "Accountant",
+            "password": "Accounting2025!",
+            "path": "OU=Finance,OU=Corporate,DC=esn,DC=local",
+            "description": "Senior Accountant",
+            "groups": ["Finance Users"]
+          },
+          "m.payroll": {
+            "firstname": "Michael",
+            "surname": "Payroll",
+            "password": "Payroll2025!",
+            "path": "OU=Finance,OU=Corporate,DC=esn,DC=local",
+            "description": "Payroll Manager",
+            "groups": ["Finance Users"]
+          },
+          "c.executive": {
+            "firstname": "Charles",
+            "surname": "Executive",
+            "password": "Executive2025!",
+            "path": "OU=Executive,OU=Corporate,DC=esn,DC=local",
+            "description": "Chief Executive Officer",
+            "groups": ["Executive Team", "Domain Admins"]
+          },
+          "svc_backup": {
+            "firstname": "Backup",
+            "surname": "Service",
+            "password": "Backup2025!",
+            "path": "OU=ServiceAccounts,DC=esn,DC=local",
+            "description": "Backup Service Account",
+            "spn": "backup/esn-hq-fs01.esn.local"
+          },
+          "svc_sql": {
+            "firstname": "SQL",
+            "surname": "Service",
+            "password": "SQLService1!",
+            "path": "OU=ServiceAccounts,DC=esn,DC=local",
+            "description": "SQL Service Account",
+            "spn": "MSSQLSvc/esn-hq-db01.esn.local:1433"
+          },
+          "d.contractor": {
+            "firstname": "Dave",
+            "surname": "Contractor",
+            "password": "Contractor2025!",
+            "path": "OU=Contractors,DC=esn,DC=local",
+            "description": "External Contractor",
+            "groups": ["Contractors"],
+            "dont_require_preauth": true
+          }
+        },
+        "acls": {
+          "helpdesk_to_domadmins": {
+            "for": "t.helpdesk",
+            "to": "Domain Admins",
+            "right": "GenericAll",
+            "inheritance": "None"
+          },
+          "accountant_to_exec": {
+            "for": "s.accountant",
+            "to": "c.executive",
+            "right": "Ext-User-Force-Change-Password",
+            "inheritance": "None"
+          }
+        }
+      },
+      "esn-ot.local": {
+        "dc": "ESN-SF-DC01",
+        "netbios_name": "ESNOT",
+        "domain_dn": "DC=esn-ot,DC=local",
+        "forest_mode": "WinThreshold",
+        "domain_mode": "WinThreshold",
+        "dns_forwarders": ["10.10.10.11", "8.8.8.8"],
+        "trust": {
+          "target": "esn.local",
+          "type": "Forest",
+          "direction": "Bidirectional"
+        },
+        "sites": {
+          "SenecaFalls": {"subnet": "10.10.20.0/24"},
+          "MohawkRidge": {"subnet": "10.10.30.0/24"}
+        },
+        "organisation_units": {
+          "Operations": {"path": "DC=esn-ot,DC=local"},
+          "Engineering": {"path": "DC=esn-ot,DC=local"},
+          "ServiceAccounts": {"path": "DC=esn-ot,DC=local"}
+        },
+        "groups": {
+          "global": {
+            "Plant Operators": {
+              "path": "OU=Operations,DC=esn-ot,DC=local",
+              "description": "Plant Operations Staff"
+            },
+            "Control Engineers": {
+              "path": "OU=Engineering,DC=esn-ot,DC=local",
+              "description": "Control Systems Engineers"
+            }
+          }
+        },
+        "users": {
+          "r.operator": {
+            "firstname": "Robert",
+            "surname": "Operator",
+            "password": "Operator2025!",
+            "path": "OU=Operations,DC=esn-ot,DC=local",
+            "description": "Plant Operator",
+            "groups": ["Plant Operators"]
+          },
+          "e.engineer": {
+            "firstname": "Emily",
+            "surname": "Engineer",
+            "password": "Engineer2025!",
+            "path": "OU=Engineering,DC=esn-ot,DC=local",
+            "description": "Control Systems Engineer",
+            "groups": ["Control Engineers"]
+          },
+          "svc_historian": {
+            "firstname": "Historian",
+            "surname": "Service",
+            "password": "Historian2025!",
+            "path": "OU=ServiceAccounts,DC=esn-ot,DC=local",
+            "description": "Historian Service Account",
+            "spn": "http/esn-sf-hist01.esn-ot.local"
+          },
+          "svc_scada": {
+            "firstname": "SCADA",
+            "surname": "Service",
+            "password": "SCADA2025!",
+            "path": "OU=ServiceAccounts,DC=esn-ot,DC=local",
+            "description": "SCADA Service Account"
+          }
+        },
+        "acls": {}
+      }
+    }
+  }
+}

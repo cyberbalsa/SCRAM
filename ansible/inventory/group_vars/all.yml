@@ -12,14 +12,7 @@ esn_ot_local:
   dc_ip: "10.10.20.11"
   site: "SenecaFalls"
 
-# Windows connection defaults
-ansible_user: cyberrange
-ansible_password: "{{ vault_windows_admin_pass }}"
-ansible_connection: winrm
-ansible_winrm_transport: ntlm
-ansible_winrm_server_cert_validation: ignore
-ansible_port: 5985
-
-# Linux connection defaults
-linux_ansible_user: cyberrange
-linux_ansible_connection: ssh
+# Note: Connection settings are defined per-group:
+# - windows.yml: Windows hosts (WinRM)
+# - linux.yml: Kali/redteam (SSH+password)
+# - defense.yml: Rocky Linux (SSH+key)

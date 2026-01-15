@@ -1,8 +1,50 @@
 ---
-- name: Configure Users and Groups
-  hosts: hq_domain_controllers[0]:sf_domain_controllers[0]
+# Phase 6: Create Users, Groups, and Organizational Units
+# Populates both domains with users and group memberships
+
+- name: Configure OUs and Users for esn.local
+  hosts: ESN-HQ-DC01
   gather_facts: true
-  tasks:
-    - name: Users and groups placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement user/group creation"
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+    - ../config/users-esn.yml
+    - ../config/groups-esn.yml
+  vars:
+    organizational_units:
+      - name: Corporate
+        path: "DC=esn,DC=local"
+      - name: IT
+        path: "OU=Corporate,DC=esn,DC=local"
+      - name: Finance
+        path: "OU=Corporate,DC=esn,DC=local"
+      - name: Executive
+        path: "OU=Corporate,DC=esn,DC=local"
+      - name: ServiceAccounts
+        path: "DC=esn,DC=local"
+      - name: Contractors
+        path: "DC=esn,DC=local"
+    vault_user_password: "User2025!"
+  roles:
+    - role: organizational_units
+    - role: users
+    - role: groups
+
+- name: Configure OUs and Users for esn-ot.local
+  hosts: ESN-SF-DC01
+  gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+    - ../config/users-esn-ot.yml
+  vars:
+    organizational_units:
+      - name: Operations
+        path: "DC=esn-ot,DC=local"
+      - name: Engineering
+        path: "DC=esn-ot,DC=local"
+      - name: ServiceAccounts
+        path: "DC=esn-ot,DC=local"
+    vault_user_password: "User2025!"
+  roles:
+    - role: organizational_units
+    - role: users
+    - role: groups

@@ -1,8 +1,18 @@
 ---
-- name: Configure Red Team Boxes
+# Phase 11: Red Team Box Configuration
+# Deploys attack simulation framework to Kali boxes
+
+- name: Configure Red Team Kali Boxes
   hosts: redteam
   gather_facts: true
-  tasks:
-    - name: Red team setup placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Configure Kali boxes"
+  become: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    # Target domain configuration for attack scripts
+    attack_sim_corporate_domain: "{{ esn_local.domain }}"
+    attack_sim_corporate_dc: "{{ esn_local.dc_ip }}"
+    attack_sim_ot_domain: "{{ esn_ot_local.domain }}"
+    attack_sim_ot_dc: "{{ esn_ot_local.dc_ip }}"
+  roles:
+    - role: attack_simulation

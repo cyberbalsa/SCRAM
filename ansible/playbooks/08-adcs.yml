@@ -1,8 +1,26 @@
 ---
-- name: Configure ADCS
-  hosts: hq_domain_controllers[0]
+# Phase 8: Active Directory Certificate Services
+# Installs ADCS and creates vulnerable certificate templates (ESC1)
+
+- name: Install ADCS on Primary DC
+  hosts: ESN-HQ-DC01
   gather_facts: true
-  tasks:
-    - name: ADCS placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement ADCS with vulnerable templates"
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    domain_username: "Administrator@{{ domain_name }}"
+    ca_web_enrollment: true
+  roles:
+    - role: adcs
+
+- name: Create Vulnerable Certificate Templates
+  hosts: ESN-HQ-DC01
+  gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    domain_username: "Administrator@{{ domain_name }}"
+    adcs_vulnerable_templates:
+      - ESC1-Vuln  # Enrollee supplies subject
+  roles:
+    - role: adcs_templates

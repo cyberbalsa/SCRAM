@@ -1,0 +1,16 @@
+---
+# Load lab configuration from config.json into Ansible facts
+# This should be imported at the start of every playbook
+
+- name: Load lab configuration
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - data/config.json
+  tasks:
+    - name: Save lab config as fact
+      ansible.builtin.set_fact:
+        lab: "{{ lab }}"
+        cacheable: true
+      run_once: true
+      delegate_to: localhost

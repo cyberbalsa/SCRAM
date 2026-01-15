@@ -12,6 +12,13 @@
 - name: Deploy Attack Simulation Framework
   hosts: redteam
   become: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    attack_sim_corporate_domain: "{{ esn_local.domain }}"
+    attack_sim_corporate_dc: "{{ esn_local.dc_ip }}"
+    attack_sim_ot_domain: "{{ esn_ot_local.domain }}"
+    attack_sim_ot_dc: "{{ esn_ot_local.dc_ip }}"
 
   roles:
     - role: attack_simulation

@@ -1,8 +1,31 @@
 ---
-- name: Configure Forest Trust
-  hosts: hq_domain_controllers[0]
+# Phase 4: Establish Two-Way Forest Trust
+# Creates bidirectional trust between esn.local and esn-ot.local
+#
+# Uses domain admin accounts from each forest to establish trust
+
+- name: Configure Forest Trust from Corporate (esn.local)
+  hosts: ESN-HQ-DC01
   gather_facts: true
-  tasks:
-    - name: Forest trust placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement two-way forest trust"
+  vars:
+    trust_target_domain: "esn-ot.local"
+    trust_target_dns_servers:
+      - "10.10.20.11"
+    # Remote forest admin credentials (esn-ot.local)
+    trust_remote_admin: "ot.admin@esn-ot.local"
+    trust_remote_admin_password: "OTAdmin2025!"
+  roles:
+    - role: forest_trust
+
+- name: Configure Forest Trust from OT (esn-ot.local)
+  hosts: ESN-SF-DC01
+  gather_facts: true
+  vars:
+    trust_target_domain: "esn.local"
+    trust_target_dns_servers:
+      - "10.10.10.11"
+    # Remote forest admin credentials (esn.local)
+    trust_remote_admin: "j.admin@esn.local"
+    trust_remote_admin_password: "ITAdmin2025!"
+  roles:
+    - role: forest_trust

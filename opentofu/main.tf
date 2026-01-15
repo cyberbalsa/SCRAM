@@ -14,9 +14,10 @@ terraform {
 }
 
 provider "openstack" {
-  # Authentication via environment variables:
-  # OS_AUTH_URL, OS_APPLICATION_CREDENTIAL_ID, OS_APPLICATION_CREDENTIAL_SECRET
-  # Source these from: source /root/app-cred-openrc.sh
+  # Credentials (ID and Secret) are automatically loaded from environment variables
+  # set by sourcing /root/app-cred-openrc.sh
+  auth_url = "https://openstack.cyberrange.rit.edu:5000/v3"
+  region   = "CyberRange"
 }
 
 # Validate credentials are loaded

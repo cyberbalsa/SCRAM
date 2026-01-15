@@ -1,8 +1,37 @@
 ---
-- name: Deploy Monitoring Agents
+# Phase 10: Deploy Monitoring Agents
+# Installs Sysmon, Wazuh agent, and Velociraptor agent on all Windows hosts
+
+- name: Deploy Sysmon to Windows Hosts
   hosts: windows
   gather_facts: true
-  tasks:
-    - name: Agent deployment placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Deploy Wazuh and Velociraptor agents"
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    sysmon_install_path: "C:\\Program Files\\Sysmon"
+  roles:
+    - role: sysmon
+
+- name: Deploy Wazuh Agents to Windows Hosts
+  hosts: windows
+  gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    wazuh_version: "4.7"
+    wazuh_agent_version: "4.7.5-1"
+    wazuh_manager_ip: "{{ hostvars['ESN-DEF-SIEM01']['internal_ip'] }}"
+    wazuh_agent_group: "windows"
+  roles:
+    - role: wazuh_agent
+
+- name: Deploy Velociraptor Agents to Windows Hosts
+  hosts: windows
+  gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    velociraptor_version: "0.7.1"
+    velociraptor_install_path: "C:\\Program Files\\Velociraptor"
+  roles:
+    - role: velociraptor_agent

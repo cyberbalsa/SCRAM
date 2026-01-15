@@ -44,6 +44,8 @@ resource "openstack_compute_instance_v2" "hq_dc01" {
     "role:dc",
     "os:windows_2022"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_dc01" {
@@ -85,6 +87,8 @@ resource "openstack_compute_instance_v2" "hq_dc02" {
     "role:dc",
     "os:windows_2022"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_dc02" {
@@ -130,6 +134,8 @@ resource "openstack_compute_instance_v2" "hq_fs01" {
     "role:fileserver",
     "os:windows_2019"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_fs01" {
@@ -171,6 +177,8 @@ resource "openstack_compute_instance_v2" "hq_ex01" {
     "role:mailserver",
     "os:windows_2019"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_ex01" {
@@ -216,6 +224,8 @@ resource "openstack_compute_instance_v2" "hq_ws01" {
     "role:workstation",
     "os:windows_2022"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_ws01" {
@@ -257,6 +267,8 @@ resource "openstack_compute_instance_v2" "hq_jmp01" {
     "role:jumpbox",
     "os:windows_2025"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_jmp01" {
@@ -304,6 +316,8 @@ resource "openstack_compute_instance_v2" "hq_ir" {
     "role:ir_workstation",
     "os:windows_2022"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.hq]
 }
 
 resource "openstack_networking_floatingip_v2" "hq_ir" {

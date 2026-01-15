@@ -1,8 +1,30 @@
 ---
-- name: Configure Vulnerabilities
-  hosts: windows
+# Phase 7: Configure Intentional Vulnerabilities
+# Sets up kerberoasting, AS-REP roasting, delegation, and ACL weaknesses
+
+- name: Configure Vulnerabilities for esn.local
+  hosts: ESN-HQ-DC01
   gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+    - ../config/vulns-esn.yml
   tasks:
-    - name: Vulnerabilities placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement vulnerable configurations"
+    - name: Configure Kerberoasting targets
+      ansible.builtin.include_role:
+        name: vulns/kerberoast
+      when: kerberoast_accounts is defined
+
+    - name: Configure AS-REP Roasting targets
+      ansible.builtin.include_role:
+        name: vulns/asreproast
+      when: asreproast_users is defined
+
+    - name: Configure Delegation vulnerabilities
+      ansible.builtin.include_role:
+        name: vulns/delegation
+      when: unconstrained_delegation_hosts is defined or constrained_delegation is defined
+
+    - name: Configure ACL vulnerabilities
+      ansible.builtin.include_role:
+        name: vulns/acl
+      when: vulnerable_acls is defined

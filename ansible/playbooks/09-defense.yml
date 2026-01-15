@@ -1,8 +1,21 @@
 ---
-- name: Configure Defense Stack
-  hosts: defense
+# Phase 9: Defense Stack Deployment
+# Deploys Wazuh SIEM and Velociraptor DFIR servers
+
+- name: Deploy Wazuh SIEM Server
+  hosts: ESN-DEF-SIEM01
   gather_facts: true
-  tasks:
-    - name: Defense stack placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement Wazuh and Velociraptor servers"
+  become: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  roles:
+    - role: wazuh_server
+
+- name: Deploy Velociraptor DFIR Server
+  hosts: ESN-DEF-DFIR01
+  gather_facts: true
+  become: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  roles:
+    - role: velociraptor_server

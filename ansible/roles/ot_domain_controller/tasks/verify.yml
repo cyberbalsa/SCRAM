@@ -21,7 +21,7 @@
   ansible.windows.win_powershell:
     script: |
       $domain = Get-ADDomain
-      if ($domain.DNSRoot -ne "{{ ot_domain_name }}") {
-        throw "Domain mismatch: expected {{ ot_domain_name }}, got $($domain.DNSRoot)"
+      if ($domain.DNSRoot -ne "{{ domain_name }}") {
+        throw "Domain mismatch: expected {{ domain_name }}, got $($domain.DNSRoot)"
       }
       Write-Output "OT Domain verified: $($domain.DNSRoot)"

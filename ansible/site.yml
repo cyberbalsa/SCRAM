@@ -1,6 +1,10 @@
 ---
 # SCRAM Master Playbook
 
+- name: "Phase 0: Windows KMS Activation"
+  import_playbook: playbooks/00-windows-activation.yml
+  tags: [phase0, activation, kms]
+
 - name: "Phase 1: Base Windows Configuration"
   import_playbook: playbooks/01-windows-base.yml
   tags: [phase1, windows-base]

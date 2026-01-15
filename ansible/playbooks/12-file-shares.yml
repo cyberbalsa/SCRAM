@@ -13,6 +13,30 @@
 - name: Deploy Corporate File Shares (ESN-HQ-FS01)
   hosts: ESN-HQ-FS01
   gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    share_base_path: "C:\\Shares"
+    fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
+    site_name: "HQ"
+    timestamp_min_days: 30
+    timestamp_max_days: 365
+    smb_shares:
+      - name: Corporate
+        content_source: Corporate
+        full_access: ["ESN\\Domain Admins"]
+        read_access: ["ESN\\Domain Users"]
+        randomize_timestamps: true
+      - name: IT
+        content_source: IT
+        full_access: ["ESN\\Domain Admins", "ESN\\IT Staff"]
+        read_access: ["ESN\\IT Staff"]
+        randomize_timestamps: true
+      - name: Public
+        content_source: Public
+        full_access: ["ESN\\Domain Users"]
+        read_access: ["Everyone"]
+        randomize_timestamps: true
   roles:
     - role: file_server
       tags:
@@ -22,6 +46,25 @@
 - name: Deploy Seneca Falls File Shares (ESN-SF-HIST01)
   hosts: ESN-SF-HIST01
   gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    share_base_path: "C:\\Shares"
+    fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
+    site_name: "SF"
+    timestamp_min_days: 30
+    timestamp_max_days: 365
+    smb_shares:
+      - name: Operations
+        content_source: Operations
+        full_access: ["ESNOT\\Domain Admins"]
+        read_access: ["ESNOT\\Domain Users"]
+        randomize_timestamps: true
+      - name: Engineering
+        content_source: Engineering
+        full_access: ["ESNOT\\Domain Admins", "ESNOT\\Engineering"]
+        read_access: ["ESNOT\\Engineering"]
+        randomize_timestamps: true
   roles:
     - role: file_server
       tags:
@@ -32,6 +75,25 @@
 - name: Deploy Mohawk Ridge File Shares (ESN-MR-HIST01)
   hosts: ESN-MR-HIST01
   gather_facts: true
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  vars:
+    share_base_path: "C:\\Shares"
+    fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
+    site_name: "MR"
+    timestamp_min_days: 30
+    timestamp_max_days: 365
+    smb_shares:
+      - name: Operations
+        content_source: Operations
+        full_access: ["ESNOT\\Domain Admins"]
+        read_access: ["ESNOT\\Domain Users"]
+        randomize_timestamps: true
+      - name: Engineering
+        content_source: Engineering
+        full_access: ["ESNOT\\Domain Admins", "ESNOT\\Engineering"]
+        read_access: ["ESNOT\\Engineering"]
+        randomize_timestamps: true
   roles:
     - role: file_server
       tags:

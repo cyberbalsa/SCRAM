@@ -40,6 +40,8 @@ resource "openstack_compute_instance_v2" "def_siem01" {
     "role:siem",
     "os:rocky10"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.def]
 }
 
 resource "openstack_networking_floatingip_v2" "def_siem01" {
@@ -81,6 +83,8 @@ resource "openstack_compute_instance_v2" "def_dfir01" {
     "role:dfir",
     "os:rocky10"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.def]
 }
 
 resource "openstack_networking_floatingip_v2" "def_dfir01" {
@@ -122,6 +126,8 @@ resource "openstack_compute_instance_v2" "def_adm01" {
     "role:admin",
     "os:rocky9"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.def]
 }
 
 resource "openstack_networking_floatingip_v2" "def_adm01" {

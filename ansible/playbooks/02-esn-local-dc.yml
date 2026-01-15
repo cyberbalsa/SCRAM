@@ -1,8 +1,111 @@
 ---
-- name: Configure esn.local Domain Controllers
-  hosts: hq_domain_controllers
+# Phase 2: Domain Controllers for esn.local
+# Promotes primary DC first, then secondary DC joins the domain
+#
+# Credentials from config.json:
+#   safe_mode_password: S@feM0de2025!
+#   domain_admin_password: D0m@inAdm!n2025
+
+- name: Promote Primary Domain Controller (ESN-HQ-DC01)
+  hosts: ESN-HQ-DC01
   gather_facts: true
+  vars:
+    domain_name: "esn.local"
+    domain_netbios: "ESN"
+    vault_safe_mode_pass: "S@feM0de2025!"
+    dns_forwarders:
+      - "8.8.8.8"
+      - "8.8.4.4"
+  roles:
+    - role: domain_controller
+
+- name: Create early domain admin for DC operations
+  hosts: ESN-HQ-DC01
+  gather_facts: false
+  vars:
+    domain_admin_user: "j.admin"
+    domain_admin_pass: "ITAdmin2025!"
   tasks:
-    - name: DC configuration placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement DC promotion for esn.local"
+    - name: Ensure IT OU structure exists
+      microsoft.ad.ou:
+        name: "{{ item.name }}"
+        path: "{{ item.path }}"
+        state: present
+      loop:
+        - { name: "Corporate", path: "DC=esn,DC=local" }
+        - { name: "IT", path: "OU=Corporate,DC=esn,DC=local" }
+
+    - name: Create j.admin domain admin account
+      microsoft.ad.user:
+        name: "{{ domain_admin_user }}"
+        firstname: "James"
+        surname: "Administrator"
+        password: "{{ domain_admin_pass }}"
+        upn: "{{ domain_admin_user }}@esn.local"
+        path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+        state: present
+        groups:
+          add:
+            - Domain Admins
+      register: admin_user
+      failed_when: false  # May already exist
+
+- name: Promote Secondary Domain Controller (ESN-HQ-DC02)
+  hosts: ESN-HQ-DC02
+  gather_facts: true
+  vars:
+    domain_name: "esn.local"
+    domain_netbios: "ESN"
+    domain_admin_user: "j.admin@esn.local"
+    domain_admin_pass: "ITAdmin2025!"
+    safe_mode_pass: "S@feM0de2025!"
+    domain_dns_servers:
+      - "{{ hostvars['ESN-HQ-DC01']['internal_ip'] }}"
+  tasks:
+    - name: Set DNS to point to primary DC
+      ansible.windows.win_dns_client:
+        adapter_names: '*'
+        dns_servers: "{{ domain_dns_servers }}"
+
+    - name: Install AD-Domain-Services feature
+      ansible.windows.win_feature:
+        name: AD-Domain-Services
+        include_management_tools: true
+        include_sub_features: true
+        state: present
+
+    - name: Install DNS feature
+      ansible.windows.win_feature:
+        name: DNS
+        include_management_tools: true
+        state: present
+
+    - name: Promote as additional Domain Controller
+      microsoft.ad.domain_controller:
+        dns_domain_name: "{{ domain_name }}"
+        domain_admin_user: "{{ domain_admin_user }}"
+        domain_admin_password: "{{ domain_admin_pass }}"
+        safe_mode_password: "{{ safe_mode_pass }}"
+        state: domain_controller
+        reboot: true
+      register: dc_promotion
+
+    - name: Wait for AD replication
+      ansible.windows.win_shell: |
+        $attempts = 0
+        while ($attempts -lt 30) {
+          try {
+            Get-ADDomain
+            repadmin /syncall /A /e
+            exit 0
+          } catch {
+            Start-Sleep -Seconds 10
+            $attempts++
+          }
+        }
+        exit 1
+      register: repl_result
+      retries: 3
+      delay: 30
+      until: repl_result.rc == 0
+      when: dc_promotion.changed | default(false)

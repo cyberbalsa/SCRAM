@@ -1,0 +1,11 @@
+---
+# Defense Stack (Rocky Linux) overrides
+# Uses SSH key authentication instead of password
+ansible_connection: ssh
+ansible_user: cyberrange
+ansible_port: 22
+ansible_ssh_private_key_file: ~/.ssh/goad-key
+ansible_password: null
+ansible_become: true
+ansible_become_method: sudo
+ansible_become_password: null

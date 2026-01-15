@@ -21,16 +21,8 @@
       Write-Output "Domain membership verified: $($cs.Domain)"
 
 - name: Verify domain authentication works
-  ansible.windows.win_powershell:
-    script: |
-      try {
-        $ctx = New-Object DirectoryServices.AccountManagement.PrincipalContext(
-          [DirectoryServices.AccountManagement.ContextType]::Domain
-        )
-        if (-not $ctx.ConnectedServer) {
-          throw "Cannot connect to domain"
-        }
-        Write-Output "Domain authentication verified: $($ctx.ConnectedServer)"
-      } catch {
-        throw "Domain authentication failed: $_"
-      }
+  ansible.windows.win_shell: |
+    nltest /dsgetdc:{{ domain_name }}
+  register: nltest_result
+  changed_when: false
+  failed_when: nltest_result.rc != 0

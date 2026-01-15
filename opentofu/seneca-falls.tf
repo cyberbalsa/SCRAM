@@ -43,6 +43,8 @@ resource "openstack_compute_instance_v2" "sf_dc01" {
     "role:dc",
     "os:windows_2022"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_dc01" {
@@ -88,6 +90,8 @@ resource "openstack_compute_instance_v2" "sf_hist01" {
     "role:historian",
     "os:windows_2016"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_hist01" {
@@ -129,6 +133,8 @@ resource "openstack_compute_instance_v2" "sf_sec01" {
     "role:security",
     "os:windows_2019"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_sec01" {
@@ -174,6 +180,8 @@ resource "openstack_compute_instance_v2" "sf_ews01" {
     "role:engineering_workstation",
     "os:windows_2019"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_ews01" {
@@ -215,6 +223,8 @@ resource "openstack_compute_instance_v2" "sf_hmi01" {
     "role:hmi",
     "os:windows_2016"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_hmi01" {
@@ -256,6 +266,8 @@ resource "openstack_compute_instance_v2" "sf_ops01" {
     "role:operator_console",
     "os:windows_2019"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
 }
 
 resource "openstack_networking_floatingip_v2" "sf_ops01" {

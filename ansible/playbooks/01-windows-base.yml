@@ -1,4 +1,7 @@
 ---
+# Phase 1: Base Windows Configuration
+# Applies common settings to all Windows hosts
+
 - name: Windows Base Configuration
   hosts: windows
   gather_facts: false
@@ -10,6 +13,5 @@
     - name: Gather facts
       ansible.builtin.setup:
 
-    - name: Base configuration placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement Windows base configuration"
+  roles:
+    - role: common

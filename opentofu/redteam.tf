@@ -16,7 +16,7 @@ resource "openstack_compute_instance_v2" "rt_atk" {
   image_id    = data.openstack_images_image_v2.kali.id
   flavor_name = var.linux_flavor
   key_pair    = var.keypair
-  user_data   = file("${path.module}/cloud-init/kali-base.yaml")
+  user_data   = file("${path.module}/cloud-init/kali-base.sh")
 
   network {
     uuid        = openstack_networking_network_v2.rt.id
@@ -40,6 +40,8 @@ resource "openstack_compute_instance_v2" "rt_atk" {
     "role:attack_box",
     "os:kali"
   ]
+
+  depends_on = [openstack_networking_router_interface_v2.rt]
 }
 
 resource "openstack_networking_floatingip_v2" "rt_atk" {

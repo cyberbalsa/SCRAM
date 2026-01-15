@@ -19,8 +19,9 @@ server_flavor      = "medium"
 workstation_flavor = "medium"
 linux_flavor       = "medium"
 
-# SSH key
-keypair = "homefedora"
+# SSH key - use goad-key which matches ~/.ssh/goad-key on the deploy host
+# For SSH: ssh -i ~/.ssh/goad-key cyberrange@<floating_ip>
+keypair = "goad-key"
 
 # Dynamic counts
 ir_workstation_count = 5

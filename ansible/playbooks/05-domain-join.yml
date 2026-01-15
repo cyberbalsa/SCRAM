@@ -1,8 +1,46 @@
 ---
-- name: Join Members to Domain
-  hosts: hq_servers:hq_workstations:ir_workstations:sf_servers:sf_workstations:mr_servers:mr_workstations
+# Phase 5: Domain Join Member Servers and Workstations
+# Joins all non-DC systems to their respective domains
+#
+# Uses domain admin accounts created earlier:
+#   esn.local: j.admin / ITAdmin2025!
+#   esn-ot.local: ot.admin / OTAdmin2025!
+
+- name: Join HQ Systems to esn.local
+  hosts: hq_servers:hq_workstations:ir_workstations
   gather_facts: true
-  tasks:
-    - name: Domain join placeholder
-      ansible.builtin.debug:
-        msg: "TODO: Implement domain join"
+  serial: 5
+  vars:
+    domain_name: "esn.local"
+    domain_dns_servers:
+      - "10.10.10.11"
+    domain_admin_user: "j.admin"
+    vault_domain_admin_pass: "ITAdmin2025!"
+  roles:
+    - role: domain_member
+
+- name: Join Seneca Falls Systems to esn-ot.local
+  hosts: sf_servers:sf_workstations
+  gather_facts: true
+  serial: 3
+  vars:
+    domain_name: "esn-ot.local"
+    domain_dns_servers:
+      - "10.10.20.11"
+    domain_admin_user: "ot.admin"
+    vault_domain_admin_pass: "OTAdmin2025!"
+  roles:
+    - role: domain_member
+
+- name: Join Mohawk Ridge Systems to esn-ot.local
+  hosts: mr_servers:mr_workstations
+  gather_facts: true
+  serial: 3
+  vars:
+    domain_name: "esn-ot.local"
+    domain_dns_servers:
+      - "10.10.30.11"
+    domain_admin_user: "ot.admin"
+    vault_domain_admin_pass: "OTAdmin2025!"
+  roles:
+    - role: domain_member

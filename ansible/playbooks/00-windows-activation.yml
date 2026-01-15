@@ -1,0 +1,120 @@
+---
+# Phase 0: Windows KMS Activation
+# Activates Windows VMs with RIT KMS server
+#
+# This must run first to ensure Windows is properly licensed
+# before installing features like AD DS
+
+- name: Activate Windows VMs with KMS
+  hosts: windows
+  gather_facts: true
+  vars:
+    kms_server: "main.ad.rit.edu"
+    kms_dns_server: "129.21.3.17"
+    # KMS client keys for Windows Server versions
+    kms_keys:
+      "Windows Server 2016": "WC2BQ-8NRM3-FDDYY-2BFGV-KHKQY"
+      "Windows Server 2019": "N69G4-B89J2-4G8F4-WWYCC-J464C"
+      "Windows Server 2022": "VDYBN-27WPP-V4HQT-9VMD4-VMK7H"
+      "Windows Server 2025": "TVRH6-WHNXV-R9WG3-9XRFY-MY832"
+  tasks:
+    - name: Detect Windows version and activate
+      ansible.windows.win_powershell:
+        script: |
+          $ProgressPreference = 'SilentlyContinue'
+          $ErrorActionPreference = 'Stop'
+
+          # KMS configuration
+          $kmsServer = "{{ kms_server }}"
+          $kmsDnsServer = "{{ kms_dns_server }}"
+          $kmsKeys = @{
+            "Windows Server 2016" = "WC2BQ-8NRM3-FDDYY-2BFGV-KHKQY"
+            "Windows Server 2019" = "N69G4-B89J2-4G8F4-WWYCC-J464C"
+            "Windows Server 2022" = "VDYBN-27WPP-V4HQT-9VMD4-VMK7H"
+            "Windows Server 2025" = "TVRH6-WHNXV-R9WG3-9XRFY-MY832"
+          }
+
+          # Check current activation status
+          $currentStatus = Get-CimInstance -ClassName SoftwareLicensingProduct |
+            Where-Object { $_.PartialProductKey -and $_.Name -like "*Windows*" }
+          if ($currentStatus.LicenseStatus -eq 1) {
+            Write-Output "ALREADY_ACTIVATED"
+            $Ansible.Changed = $false
+            return
+          }
+
+          # Detect Windows version
+          $osVersion = (Get-CimInstance -Class Win32_OperatingSystem).Caption
+          $kmsKey = $null
+          foreach ($version in $kmsKeys.Keys) {
+            if ($osVersion -like "*$version*") {
+              $kmsKey = $kmsKeys[$version]
+              Write-Output "Detected: $version"
+              break
+            }
+          }
+
+          if (-not $kmsKey) {
+            Write-Error "Unsupported Windows version: $osVersion"
+            return
+          }
+
+          # Get network interface and save original DNS
+          $nic = Get-NetAdapter | Where-Object { $_.Status -eq "Up" } | Select-Object -First 1
+          if (-not $nic) {
+            Write-Error "No active network interface"
+            return
+          }
+          $originalDNS = Get-DnsClientServerAddress -InterfaceAlias $nic.Name -AddressFamily IPv4 |
+            Select-Object -ExpandProperty ServerAddresses
+
+          try {
+            # Set temporary DNS for KMS resolution
+            Write-Output "Setting temporary DNS to $kmsDnsServer"
+            Set-DnsClientServerAddress -InterfaceAlias $nic.Name -ServerAddresses $kmsDnsServer
+
+            # Install KMS product key
+            Write-Output "Installing KMS product key..."
+            $ipkResult = cscript /Nologo C:\Windows\System32\slmgr.vbs /ipk $kmsKey
+            Write-Output $ipkResult
+
+            # Set KMS server
+            Write-Output "Setting KMS server to $kmsServer..."
+            $skmsResult = cscript /Nologo C:\Windows\System32\slmgr.vbs /skms-domain $kmsServer
+            Write-Output $skmsResult
+
+            # Activate with retries
+            $maxRetries = 5
+            for ($i = 1; $i -le $maxRetries; $i++) {
+              Write-Output "Activation attempt $i of $maxRetries..."
+              $atoResult = cscript /Nologo C:\Windows\System32\slmgr.vbs /ato
+              Write-Output $atoResult
+
+              Start-Sleep -Seconds 3
+              $status = (Get-CimInstance -Query "SELECT LicenseStatus FROM SoftwareLicensingProduct WHERE PartialProductKey <> null AND LicenseStatus = 1").LicenseStatus
+              if ($status -eq 1) {
+                Write-Output "ACTIVATION_SUCCESS"
+                $Ansible.Changed = $true
+                break
+              }
+              if ($i -lt $maxRetries) {
+                Start-Sleep -Seconds 10
+              }
+            }
+
+            if ($status -ne 1) {
+              Write-Error "Activation failed after $maxRetries attempts"
+            }
+          }
+          finally {
+            # Always restore original DNS
+            Write-Output "Restoring original DNS settings..."
+            if ($originalDNS) {
+              Set-DnsClientServerAddress -InterfaceAlias $nic.Name -ServerAddresses $originalDNS
+            }
+          }
+      register: activation_result
+
+    - name: Display activation status
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ activation_result.output | default(['Unknown']) | join(' | ') }}"

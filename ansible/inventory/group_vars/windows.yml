@@ -1,0 +1,13 @@
+---
+# Windows hosts connection settings
+# Pre-domain: uses local admin credentials
+# Post-domain: domain credentials passed in playbook vars
+ansible_user: cyberrange
+ansible_password: "Cyberrange123!"
+ansible_connection: winrm
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+ansible_port: 5986
+ansible_winrm_scheme: https
+ansible_winrm_operation_timeout_sec: 400
+ansible_winrm_read_timeout_sec: 500
