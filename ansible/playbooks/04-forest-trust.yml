@@ -1,0 +1,8 @@
+---
+- name: Configure Forest Trust
+  hosts: hq_domain_controllers[0]
+  gather_facts: yes
+  tasks:
+    - name: Forest trust placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement two-way forest trust"

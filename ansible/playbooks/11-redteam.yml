@@ -1,0 +1,8 @@
+---
+- name: Configure Red Team Boxes
+  hosts: redteam
+  gather_facts: yes
+  tasks:
+    - name: Red team setup placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Configure Kali boxes"

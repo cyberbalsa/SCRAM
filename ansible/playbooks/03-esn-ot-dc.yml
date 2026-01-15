@@ -1,0 +1,8 @@
+---
+- name: Configure esn-ot.local Domain Controllers
+  hosts: sf_domain_controllers:mr_domain_controllers
+  gather_facts: yes
+  tasks:
+    - name: OT DC configuration placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement DC promotion for esn-ot.local"

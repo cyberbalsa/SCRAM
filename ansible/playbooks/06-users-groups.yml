@@ -1,0 +1,8 @@
+---
+- name: Configure Users and Groups
+  hosts: hq_domain_controllers[0]:sf_domain_controllers[0]
+  gather_facts: yes
+  tasks:
+    - name: Users and groups placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement user/group creation"

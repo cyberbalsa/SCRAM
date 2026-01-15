@@ -1,0 +1,8 @@
+---
+- name: Configure ADCS
+  hosts: hq_domain_controllers[0]
+  gather_facts: yes
+  tasks:
+    - name: ADCS placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement ADCS with vulnerable templates"

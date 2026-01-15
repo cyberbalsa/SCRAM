@@ -1,0 +1,15 @@
+---
+- name: Windows Base Configuration
+  hosts: windows
+  gather_facts: no
+  tasks:
+    - name: Wait for WinRM
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+    - name: Base configuration placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement Windows base configuration"

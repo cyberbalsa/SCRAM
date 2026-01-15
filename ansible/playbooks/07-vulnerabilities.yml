@@ -1,0 +1,8 @@
+---
+- name: Configure Vulnerabilities
+  hosts: windows
+  gather_facts: yes
+  tasks:
+    - name: Vulnerabilities placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement vulnerable configurations"

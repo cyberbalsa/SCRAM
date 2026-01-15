@@ -1,0 +1,8 @@
+---
+- name: Join Members to Domain
+  hosts: hq_servers:hq_workstations:ir_workstations:sf_servers:sf_workstations:mr_servers:mr_workstations
+  gather_facts: yes
+  tasks:
+    - name: Domain join placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement domain join"

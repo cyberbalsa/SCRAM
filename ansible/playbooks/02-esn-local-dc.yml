@@ -1,0 +1,8 @@
+---
+- name: Configure esn.local Domain Controllers
+  hosts: hq_domain_controllers
+  gather_facts: yes
+  tasks:
+    - name: DC configuration placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement DC promotion for esn.local"

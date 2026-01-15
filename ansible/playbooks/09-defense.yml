@@ -1,0 +1,8 @@
+---
+- name: Configure Defense Stack
+  hosts: defense
+  gather_facts: yes
+  tasks:
+    - name: Defense stack placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Implement Wazuh and Velociraptor servers"

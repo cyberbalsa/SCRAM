@@ -1,0 +1,8 @@
+---
+- name: Deploy Monitoring Agents
+  hosts: windows
+  gather_facts: yes
+  tasks:
+    - name: Agent deployment placeholder
+      ansible.builtin.debug:
+        msg: "TODO: Deploy Wazuh and Velociraptor agents"
