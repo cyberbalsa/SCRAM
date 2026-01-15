@@ -1,0 +1,40 @@
+---
+# 12-file-shares.yml
+# Deploy SMB file shares with generated content
+#
+# Prerequisites:
+# - Domain controllers configured
+# - Machines joined to domain
+# - Generated content in fileshare_generator/output/
+#
+# Usage:
+#   ansible-playbook playbooks/12-file-shares.yml
+
+- name: Deploy Corporate File Shares (ESN-HQ-FS01)
+  hosts: ESN-HQ-FS01
+  gather_facts: true
+  roles:
+    - role: file_server
+      tags:
+        - file_server
+        - corporate_shares
+
+- name: Deploy Seneca Falls File Shares (ESN-SF-HIST01)
+  hosts: ESN-SF-HIST01
+  gather_facts: true
+  roles:
+    - role: file_server
+      tags:
+        - file_server
+        - plant_shares
+        - sf_shares
+
+- name: Deploy Mohawk Ridge File Shares (ESN-MR-HIST01)
+  hosts: ESN-MR-HIST01
+  gather_facts: true
+  roles:
+    - role: file_server
+      tags:
+        - file_server
+        - plant_shares
+        - mr_shares
