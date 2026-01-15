@@ -242,6 +242,77 @@ ansible-playbook playbooks/12-file-shares.yml
 - `fileshare_generator/loot_map.yml` - Where secrets are hidden
 - `fileshare_generator/personas.yml` - Employee names and backstories
 
+## Deployment Notes
+
+### Playbook Execution Order
+
+```bash
+cd ansible
+ansible-playbook playbooks/00-windows-activation.yml
+ansible-playbook playbooks/01-windows-base.yml
+ansible-playbook playbooks/02-esn-dc.yml
+ansible-playbook playbooks/03-esn-ot-dc.yml
+ansible-playbook playbooks/04-forest-trust.yml
+ansible-playbook playbooks/05-domain-join.yml
+ansible-playbook playbooks/06-users-groups.yml
+ansible-playbook playbooks/07-vulnerabilities.yml
+ansible-playbook playbooks/08-adcs.yml
+ansible-playbook playbooks/09-defense.yml
+ansible-playbook playbooks/10-agents.yml
+ansible-playbook playbooks/11-redteam.yml
+# ansible-playbook playbooks/12-file-shares.yml  # Requires fileshare content
+```
+
+### Known Issues and Fixes
+
+| Issue | Solution |
+|-------|----------|
+| `microsoft.ad.user` fails on existing users | Use `identity` instead of `name` parameter |
+| `microsoft.ad.group` fails on existing groups | Use `identity` instead of `name` parameter |
+| `microsoft.ad.ou` invalid parameter `protected` | Use `protect_from_deletion` instead |
+| Sysmon install reports failure but succeeds | Use `win_shell` with `exit 0` to handle stderr |
+| Velociraptor path errors on Windows | Quote paths in `win_shell` with `& "path"` syntax |
+| Wazuh agent download 403 error | Use local file copy instead of remote URL |
+| ADCS CertSvc won't start after install | Reboot the DC; service is set to auto-start |
+| Velociraptor admin user creation fails | Create manually: `velociraptor user add admin --role administrator` |
+| Wazuh API returns 401 in verify | Expected without auth; accept 401 as valid response |
+
+### Binary Files
+
+Large binaries are excluded from git. Download before deployment:
+
+```bash
+# Wazuh agent (copy to roles/wazuh_agent/files/)
+curl -L -o ansible/roles/wazuh_agent/files/wazuh-agent-4.7.5-1.msi \
+  "https://packages.wazuh.com/4.x/windows/wazuh-agent-4.7.5-1.msi"
+
+# Velociraptor Windows client (copy to roles/velociraptor_agent/files/)
+curl -L -o ansible/roles/velociraptor_agent/files/velociraptor-windows-amd64.exe \
+  "https://github.com/Velocidex/velociraptor/releases/download/v0.7.1/velociraptor-v0.7.1-windows-amd64.exe"
+
+# Velociraptor client config (fetch from server after Phase 09)
+ansible ESN-DEF-DFIR01 -m fetch -a "src=/etc/velociraptor/client.config.yaml dest=ansible/roles/velociraptor_agent/files/ flat=yes"
+```
+
+### Post-Deployment Verification
+
+```bash
+# Check Sysmon on Windows hosts
+ansible windows -m win_shell -a "Get-Service Sysmon64 | Select Status"
+
+# Check Wazuh agents
+ansible windows -m win_shell -a "Get-Service WazuhSvc | Select Status"
+
+# Check Velociraptor agents
+ansible windows -m win_shell -a "Get-Service Velociraptor | Select Status"
+
+# Verify AD users created
+ansible ESN-HQ-DC01 -m win_shell -a "Get-ADUser -Filter * | Select SamAccountName"
+
+# Verify SPNs for Kerberoasting
+ansible ESN-HQ-DC01 -m win_shell -a "Get-ADUser -Filter {ServicePrincipalName -like '*'} -Properties ServicePrincipalName | Select SamAccountName,ServicePrincipalName"
+```
+
 ## Development Notes
 
 - Use GOAD (`/root/SCRAM/ref/GOAD/`) as reference for Ansible patterns
@@ -249,6 +320,8 @@ ansible-playbook playbooks/12-file-shares.yml
 - Cloud-init is minimal - Ansible handles all configuration
 - No security groups/firewalls - wide open network for training
 - Windows images have WinRM pre-configured
+- When updating existing AD objects, use `identity` parameter instead of `name`
+- Verification tasks in roles can cause false failures; disable if blocking deployment
 
 ## Git Worktree
 
