@@ -1,0 +1,59 @@
+---
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - domain_name is defined
+      - domain_netbios is defined
+      - vault_safe_mode_pass is defined
+    fail_msg: "Required variables domain_name, domain_netbios, and vault_safe_mode_pass must be defined"
+
+- name: Install AD-Domain-Services feature
+  ansible.windows.win_feature:
+    name: AD-Domain-Services
+    include_management_tools: true
+    include_sub_features: true
+    state: present
+
+- name: Install DNS feature
+  ansible.windows.win_feature:
+    name: DNS
+    include_management_tools: true
+    state: present
+
+- name: Create OT Forest
+  microsoft.ad.domain:
+    dns_domain_name: "{{ domain_name }}"
+    domain_netbios_name: "{{ domain_netbios }}"
+    safe_mode_password: "{{ vault_safe_mode_pass }}"
+    forest_mode: "{{ forest_mode | default('WinThreshold') }}"
+    domain_mode: "{{ domain_mode | default('WinThreshold') }}"
+    reboot: true
+  register: ot_domain_creation
+  notify: Reboot Windows
+
+- name: Wait for AD services
+  ansible.windows.win_shell: |
+    $attempts = 0
+    while ($attempts -lt 30) {
+      try {
+        Get-ADDomain
+        exit 0
+      } catch {
+        Start-Sleep -Seconds 10
+        $attempts++
+      }
+    }
+    exit 1
+  register: ad_wait_result
+  retries: 3
+  delay: 30
+  until: ad_wait_result.rc == 0
+  failed_when: ad_wait_result.rc != 0
+
+- name: Configure DNS conditional forwarder to corporate
+  ansible.windows.win_shell: |
+    $zone = Get-DnsServerZone -Name "{{ corporate_domain }}" -ErrorAction SilentlyContinue
+    if (-not $zone) {
+      Add-DnsServerConditionalForwarderZone -Name "{{ corporate_domain }}" -MasterServers {{ corporate_dns_servers | join(',') }}
+    }
+  when: corporate_domain is defined and corporate_dns_servers is defined

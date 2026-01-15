@@ -1,0 +1,12 @@
+---
+# OT Domain Controller role defaults
+domain_name: "esn-ot.local"
+domain_netbios: "ESN-OT"
+forest_mode: "WinThreshold"
+domain_mode: "WinThreshold"
+
+# Corporate domain for DNS forwarding
+corporate_domain: "esn.local"
+corporate_dns_servers:
+  - "10.10.10.11"
+  - "10.10.10.12"
