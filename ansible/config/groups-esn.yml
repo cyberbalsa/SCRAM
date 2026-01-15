@@ -1,0 +1,43 @@
+---
+# Empire State Nuclear - Corporate Domain Groups
+
+ad_groups:
+  - name: IT Staff
+    scope: global
+    path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+    description: "IT Department Staff"
+
+  - name: Finance Users
+    scope: global
+    path: "OU=Finance,OU=Corporate,DC=esn,DC=local"
+    description: "Finance Department Users"
+
+  - name: Executive Team
+    scope: global
+    path: "OU=Executive,OU=Corporate,DC=esn,DC=local"
+    description: "Executive Leadership"
+
+  - name: Contractors
+    scope: global
+    path: "OU=Contractors,DC=esn,DC=local"
+    description: "External Contractors"
+
+ad_group_members:
+  - name: IT Staff
+    members:
+      - j.admin
+      - t.helpdesk
+
+  - name: Finance Users
+    members:
+      - s.accountant
+      - m.payroll
+
+  - name: Executive Team
+    members:
+      - c.executive
+
+  - name: Domain Admins
+    members:
+      - j.admin
+      - c.executive

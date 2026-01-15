@@ -1,0 +1,34 @@
+---
+# Empire State Nuclear - Vulnerability Configurations
+
+# Kerberoasting targets
+kerberoast_accounts:
+  - user: svc_backup
+    spn: "backup/esn-hq-fs01.esn.local"
+  - user: svc_sql
+    spn: "MSSQLSvc/esn-hq-db01.esn.local:1433"
+
+# AS-REP Roasting targets
+asreproast_users:
+  - d.contractor
+
+# Unconstrained delegation
+unconstrained_delegation_hosts:
+  - ESN-HQ-FS01
+
+# Constrained delegation
+constrained_delegation:
+  - computer: ESN-HQ-WS01
+    spns:
+      - "cifs/ESN-HQ-DC01.esn.local"
+
+# Vulnerable ACLs
+vulnerable_acls:
+  - for: t.helpdesk
+    to: Domain Admins
+    right: GenericAll
+    inheritance: None
+  - for: s.accountant
+    to: c.executive
+    right: Ext-User-Force-Change-Password
+    inheritance: None

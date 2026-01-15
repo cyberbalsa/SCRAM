@@ -1,0 +1,34 @@
+---
+# Empire State Nuclear - OT Domain Users (esn-ot.local)
+
+ad_users:
+  # Plant Operations
+  r.operator:
+    firstname: Robert
+    surname: Operator
+    password: "{{ vault_user_password }}"
+    path: "OU=Operations,DC=esn-ot,DC=local"
+    description: "Plant Operator"
+
+  e.engineer:
+    firstname: Emily
+    surname: Engineer
+    password: "{{ vault_user_password }}"
+    path: "OU=Engineering,DC=esn-ot,DC=local"
+    description: "Control Systems Engineer"
+
+  # OT Service Accounts
+  svc_historian:
+    firstname: Historian
+    surname: Service
+    password: "Historian2025!"
+    path: "OU=ServiceAccounts,DC=esn-ot,DC=local"
+    description: "Historian Service Account"
+    spn: "http/esn-sf-hist01.esn-ot.local"
+
+  svc_scada:
+    firstname: SCADA
+    surname: Service
+    password: "SCADA2025!"
+    path: "OU=ServiceAccounts,DC=esn-ot,DC=local"
+    description: "SCADA Service Account"

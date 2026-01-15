@@ -1,0 +1,66 @@
+---
+# Empire State Nuclear - Corporate Domain Users (esn.local)
+
+ad_users:
+  # IT Department
+  j.admin:
+    firstname: James
+    surname: Administrator
+    password: "{{ vault_user_password }}"
+    path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+    description: "IT Administrator"
+
+  t.helpdesk:
+    firstname: Thomas
+    surname: Helpdesk
+    password: "{{ vault_user_password }}"
+    path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+    description: "IT Helpdesk"
+
+  # Finance Department
+  s.accountant:
+    firstname: Sarah
+    surname: Accountant
+    password: "{{ vault_user_password }}"
+    path: "OU=Finance,OU=Corporate,DC=esn,DC=local"
+    description: "Senior Accountant"
+
+  m.payroll:
+    firstname: Michael
+    surname: Payroll
+    password: "{{ vault_user_password }}"
+    path: "OU=Finance,OU=Corporate,DC=esn,DC=local"
+    description: "Payroll Manager"
+
+  # Executive
+  c.executive:
+    firstname: Charles
+    surname: Executive
+    password: "{{ vault_user_password }}"
+    path: "OU=Executive,OU=Corporate,DC=esn,DC=local"
+    description: "Chief Executive Officer"
+
+  # Service Accounts (vulnerable)
+  svc_backup:
+    firstname: Backup
+    surname: Service
+    password: "Backup2025!"
+    path: "OU=ServiceAccounts,DC=esn,DC=local"
+    description: "Backup Service Account"
+    spn: "backup/esn-hq-fs01.esn.local"
+
+  svc_sql:
+    firstname: SQL
+    surname: Service
+    password: "SQLService1!"
+    path: "OU=ServiceAccounts,DC=esn,DC=local"
+    description: "SQL Service Account"
+    spn: "MSSQLSvc/esn-hq-db01.esn.local:1433"
+
+  # Vulnerable users
+  d.contractor:
+    firstname: Dave
+    surname: Contractor
+    password: "Contractor2025!"
+    path: "OU=Contractors,DC=esn,DC=local"
+    description: "External Contractor"
