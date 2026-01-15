@@ -1,0 +1,5 @@
+# This file should be copied from the Velociraptor server
+# Located at: /etc/velociraptor/client.config.yaml
+#
+# After running velociraptor_server role, copy the generated
+# client.config.yaml to this location before running this role.

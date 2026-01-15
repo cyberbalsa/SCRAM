@@ -1,0 +1,7 @@
+---
+# Velociraptor Agent role defaults
+velociraptor_version: "0.7.1"
+velociraptor_install_path: "C:\\Program Files\\Velociraptor"
+
+# Client config file should be copied from server
+# /etc/velociraptor/client.config.yaml on the VR server
