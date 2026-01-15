@@ -1,0 +1,80 @@
+# ansible/roles/attack_simulation/tasks/main.yml
+---
+- name: Install system dependencies
+  ansible.builtin.apt:
+    name:
+      - python3-pip
+      - python3-venv
+      - krb5-user
+      - git
+    state: present
+    update_cache: true
+
+- name: Create attack-sim directory
+  ansible.builtin.file:
+    path: "{{ attack_sim_install_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv {{ attack_sim_venv_dir }}
+    creates: "{{ attack_sim_venv_dir }}/bin/activate"
+
+- name: Install Python dependencies
+  ansible.builtin.pip:
+    name: "{{ attack_sim_pip_packages }}"
+    virtualenv: "{{ attack_sim_venv_dir }}"
+
+- name: Copy attack-sim framework
+  ansible.builtin.copy:
+    src: attack-sim/
+    dest: "{{ attack_sim_install_dir }}/"
+    mode: preserve
+
+- name: Template configuration file
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: "{{ attack_sim_install_dir }}/config.yml"
+    mode: '0600'
+
+- name: Create logs directory
+  ansible.builtin.file:
+    path: "{{ attack_sim_install_dir }}/logs"
+    state: directory
+    mode: '0755'
+
+- name: Create symlink for easy execution
+  ansible.builtin.file:
+    src: "{{ attack_sim_install_dir }}/menu.py"
+    dest: /usr/local/bin/attack-sim
+    state: link
+
+- name: Make menu.py executable
+  ansible.builtin.file:
+    path: "{{ attack_sim_install_dir }}/menu.py"
+    mode: '0755'
+
+- name: Find all Python scripts in atomic-attacks
+  ansible.builtin.find:
+    paths: "{{ attack_sim_install_dir }}/atomic-attacks"
+    patterns: "*.py"
+  register: atomic_scripts
+
+- name: Make atomic-attacks scripts executable
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: '0755'
+  loop: "{{ atomic_scripts.files }}"
+
+- name: Find all Python scripts in killchains
+  ansible.builtin.find:
+    paths: "{{ attack_sim_install_dir }}/killchains"
+    patterns: "*.py"
+  register: killchain_scripts
+
+- name: Make killchain scripts executable
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: '0755'
+  loop: "{{ killchain_scripts.files }}"

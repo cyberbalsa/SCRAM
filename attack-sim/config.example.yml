@@ -1,0 +1,27 @@
+# This file is templated by Ansible with actual values from inventory
+
+domains:
+  corporate:
+    name: esn.local
+    netbios: ESN
+    dc: 10.10.10.10
+    users:
+      low_priv:
+        user: jsmith
+        pass: Summer2024!
+      service:
+        user: svc_backup
+        pass: BackupPass123!
+  ot:
+    name: esn-ot.local
+    netbios: ESN-OT
+    dc: 10.10.20.10
+    users:
+      low_priv:
+        user: osmith
+        pass: OTPass2024!
+
+targets:
+  historian: 10.10.20.20
+  hmi: 10.10.30.30
+  ca: 10.10.10.11
