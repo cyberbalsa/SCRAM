@@ -7,3 +7,6 @@
     protected: "{{ item.protected | default(false) }}"
   loop: "{{ organizational_units }}"
   when: organizational_units is defined
+
+- name: Verify organizational units deployment
+  ansible.builtin.include_tasks: verify.yml
