@@ -1,0 +1,31 @@
+#cloud-config
+hostname: ESN-DEF-ADM01
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - curl
+  - wget
+  - vim
+  - git
+  - net-tools
+  - htop
+  - python3
+  - python3-pip
+  - ansible-core
+  - tmux
+
+write_files:
+  - path: /etc/motd
+    content: |
+      ╔═══════════════════════════════════════════════════════════════╗
+      ║  SCRAM Admin Jump Box                                         ║
+      ║  Empire State Nuclear - Infrastructure Management             ║
+      ╚═══════════════════════════════════════════════════════════════╝
+
+runcmd:
+  - pip3 install pywinrm jmespath
+  - ansible-galaxy collection install ansible.windows community.windows
+
+final_message: "Admin jump box ready."

@@ -1,0 +1,49 @@
+#cloud-config
+hostname: ESN-DEF-DFIR01
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - curl
+  - wget
+  - vim
+  - net-tools
+  - htop
+
+write_files:
+  - path: /root/install-velociraptor.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      VR_VERSION="0.7.1"
+      echo "Installing Velociraptor ${VR_VERSION}..."
+      cd /opt
+      wget -q "https://github.com/Velocidex/velociraptor/releases/download/v${VR_VERSION}/velociraptor-v${VR_VERSION}-linux-amd64"
+      chmod +x velociraptor-v${VR_VERSION}-linux-amd64
+      ln -sf velociraptor-v${VR_VERSION}-linux-amd64 velociraptor
+      cat > /etc/systemd/system/velociraptor.service << 'EOF'
+      [Unit]
+      Description=Velociraptor Server
+      After=network.target
+      [Service]
+      Type=simple
+      ExecStart=/opt/velociraptor --config /opt/server.config.yaml frontend -v
+      Restart=on-failure
+      RestartSec=10
+      [Install]
+      WantedBy=multi-user.target
+      EOF
+      systemctl daemon-reload
+      systemctl enable velociraptor
+      echo "Velociraptor installed. Configure with: /opt/velociraptor config generate -i"
+
+runcmd:
+  - systemctl enable firewalld
+  - systemctl start firewalld
+  - firewall-cmd --permanent --add-port=8000/tcp
+  - firewall-cmd --permanent --add-port=8001/tcp
+  - firewall-cmd --permanent --add-port=8889/tcp
+  - firewall-cmd --reload
+
+final_message: "ESN-DEF-DFIR01 ready. Run /root/install-velociraptor.sh to install."
