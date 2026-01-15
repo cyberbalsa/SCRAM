@@ -1,0 +1,9 @@
+---
+- name: Create organizational units
+  microsoft.ad.ou:
+    name: "{{ item.name }}"
+    path: "{{ item.path | default(domain_dn) }}"
+    state: present
+    protected: "{{ item.protected | default(false) }}"
+  loop: "{{ organizational_units }}"
+  when: organizational_units is defined

@@ -1,0 +1,22 @@
+---
+# Organizational Units role defaults
+# domain_dn should be set in group_vars (e.g., "DC=esn,DC=local")
+
+# Example OU structure for ESN corporate:
+# organizational_units:
+#   - name: Corporate
+#     path: "DC=esn,DC=local"
+#   - name: IT
+#     path: "OU=Corporate,DC=esn,DC=local"
+#   - name: Finance
+#     path: "OU=Corporate,DC=esn,DC=local"
+#   - name: Executive
+#     path: "OU=Corporate,DC=esn,DC=local"
+#   - name: ServiceAccounts
+#     path: "DC=esn,DC=local"
+#   - name: Servers
+#     path: "DC=esn,DC=local"
+#   - name: Workstations
+#     path: "DC=esn,DC=local"
+
+organizational_units: []
