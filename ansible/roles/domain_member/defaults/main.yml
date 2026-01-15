@@ -1,0 +1,14 @@
+---
+# Domain Member role defaults
+# These should be overridden in group_vars
+
+# Domain name to join
+# domain_name: "esn.local"
+
+# DNS servers for the domain (domain controllers)
+# domain_dns_servers:
+#   - "10.10.10.11"
+#   - "10.10.10.12"
+
+# Domain admin user for joining
+domain_admin_user: "Administrator"

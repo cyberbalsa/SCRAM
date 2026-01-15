@@ -1,0 +1,44 @@
+---
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - domain_name is defined
+      - domain_dns_servers is defined
+      - domain_admin_user is defined
+      - vault_domain_admin_pass is defined
+    fail_msg: "Required variables domain_name, domain_dns_servers, domain_admin_user, and vault_domain_admin_pass must be defined"
+
+- name: Set DNS to domain controller
+  ansible.windows.win_dns_client:
+    adapter_names: '*'
+    dns_servers: "{{ domain_dns_servers }}"
+
+- name: Join domain
+  microsoft.ad.membership:
+    dns_domain_name: "{{ domain_name }}"
+    domain_admin_user: "{{ domain_admin_user }}@{{ domain_name }}"
+    domain_admin_password: "{{ vault_domain_admin_pass }}"
+    state: domain
+    reboot: true
+  register: domain_join
+  notify: Reboot Windows
+
+- name: Wait for domain join to complete
+  ansible.windows.win_shell: |
+    $attempts = 0
+    while ($attempts -lt 12) {
+      try {
+        $domain = (Get-WmiObject Win32_ComputerSystem).Domain
+        if ($domain -eq "{{ domain_name }}") {
+          exit 0
+        }
+      } catch { }
+      Start-Sleep -Seconds 10
+      $attempts++
+    }
+    exit 1
+  register: join_wait_result
+  retries: 3
+  delay: 30
+  until: join_wait_result.rc == 0
+  failed_when: join_wait_result.rc != 0
