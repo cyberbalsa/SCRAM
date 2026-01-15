@@ -1,0 +1,76 @@
+---
+- name: Install AD-Certificate feature
+  ansible.windows.win_feature:
+    name: AD-Certificate
+    state: present
+    include_sub_features: true
+    include_management_tools: true
+  register: adcs_feature
+
+- name: Install ADCS-Cert-Authority
+  ansible.windows.win_feature:
+    name: ADCS-Cert-Authority
+    state: present
+    include_management_tools: true
+
+- name: Install ADCS-Web-Enrollment
+  ansible.windows.win_feature:
+    name: ADCS-Web-Enrollment
+    state: present
+  when: ca_web_enrollment | default(true)
+
+- name: Configure Enterprise Root CA
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$DomainUsername,
+        [String]$DomainPassword,
+        [String]$CACommonName
+      )
+      try {
+        $pass = ConvertTo-SecureString $DomainPassword -AsPlainText -Force
+        $Cred = New-Object System.Management.Automation.PSCredential ($DomainUsername, $pass)
+        Install-AdcsCertificationAuthority -Credential $Cred `
+          -CAType EnterpriseRootCA `
+          -CryptoProviderName "RSA#Microsoft Software Key Storage Provider" `
+          -KeyLength 2048 `
+          -HashAlgorithmName SHA256 `
+          -ValidityPeriod Years `
+          -ValidityPeriodUnits 10 `
+          -CACommonName $CACommonName `
+          -Force
+        $Ansible.Changed = $true
+      } catch {
+        if ($_.Exception.Message -like "*already*") {
+          $Ansible.Changed = $false
+        } else {
+          Write-Error "Failed to configure CA: $_"
+          exit 1
+        }
+      }
+    parameters:
+      DomainUsername: "{{ domain_username }}"
+      DomainPassword: "{{ vault_domain_admin_pass }}"
+      CACommonName: "{{ ca_common_name }}"
+  no_log: true
+
+- name: Enable Web enrollment
+  ansible.windows.win_powershell:
+    script: |
+      try {
+        Install-AdcsWebEnrollment -Force
+        $Ansible.Changed = $true
+      } catch {
+        if ($_.Exception.Message -like "*already*") {
+          $Ansible.Changed = $false
+        } else {
+          Write-Error "Failed to enable web enrollment: $_"
+          exit 1
+        }
+      }
+  when: ca_web_enrollment | default(true)
+
+- name: Refresh group policy
+  ansible.windows.win_command: gpupdate /force
+  changed_when: false

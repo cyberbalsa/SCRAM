@@ -1,0 +1,8 @@
+---
+# ADCS role defaults
+ca_common_name: "ESN-Enterprise-CA"
+ca_web_enrollment: true
+
+# Domain credentials for CA installation
+# domain_username should be set in group_vars
+# vault_domain_admin_pass should be in vault
