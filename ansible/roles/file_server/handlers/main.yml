@@ -1,0 +1,3 @@
+---
+# Handlers for file_server role
+# (Currently no handlers needed - shares are stateless)

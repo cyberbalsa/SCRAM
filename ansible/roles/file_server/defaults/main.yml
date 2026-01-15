@@ -1,0 +1,17 @@
+---
+# Default variables for file_server role
+
+# Base path for shares on Windows
+share_base_path: "C:\\Shares"
+
+# Path to generated fileshare content (relative to ansible/)
+fileshare_output: "../fileshare_generator/output"
+
+# Default share permissions
+default_share_permissions:
+  - user: "Domain Users"
+    rights: "Read"
+
+# Timestamp randomization range (days ago)
+timestamp_min_days: 30
+timestamp_max_days: 1800

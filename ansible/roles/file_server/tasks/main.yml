@@ -1,0 +1,47 @@
+---
+# file_server role - Deploy SMB shares with generated content
+
+- name: Create share directories
+  ansible.windows.win_file:
+    path: "{{ share_base_path }}\\{{ item.name }}"
+    state: directory
+  loop: "{{ smb_shares }}"
+
+- name: Create SMB shares
+  ansible.windows.win_share:
+    name: "{{ item.name }}"
+    path: "{{ share_base_path }}\\{{ item.name }}"
+    full: "{{ item.full_access | default(['Domain Admins']) }}"
+    change: "{{ item.change_access | default([]) }}"
+    read: "{{ item.read_access | default(['Domain Users']) }}"
+    state: present
+  loop: "{{ smb_shares }}"
+
+- name: Copy generated documents to shares
+  ansible.windows.win_copy:
+    src: "{{ fileshare_output }}/{{ site_name }}/{{ item.content_source }}/"
+    dest: "{{ share_base_path }}\\{{ item.name }}\\"
+  loop: "{{ smb_shares }}"
+  when: item.content_source is defined
+
+- name: Randomize file timestamps for realism
+  ansible.windows.win_shell: |
+    $files = Get-ChildItem -Path "{{ share_base_path }}\\{{ item.name }}" -Recurse -File
+    foreach ($file in $files) {
+        $daysAgo = Get-Random -Minimum {{ timestamp_min_days }} -Maximum {{ timestamp_max_days }}
+        $newDate = (Get-Date).AddDays(-$daysAgo)
+        $file.LastWriteTime = $newDate
+        $file.CreationTime = $newDate.AddDays(-(Get-Random -Minimum 0 -Maximum 30))
+    }
+  loop: "{{ smb_shares }}"
+  when: item.randomize_timestamps | default(true)
+
+- name: Set weak permissions on public paths (vulnerable by design)
+  ansible.windows.win_acl:
+    path: "{{ share_base_path }}\\{{ item }}"
+    user: "Everyone"
+    rights: Read
+    type: allow
+    state: present
+    inherit: ContainerInherit, ObjectInherit
+  loop: "{{ share_public_paths | default([]) }}"
