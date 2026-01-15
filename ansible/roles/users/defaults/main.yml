@@ -1,0 +1,20 @@
+---
+# Users role defaults
+# ad_users should be defined in config files
+
+# Example user structure:
+# ad_users:
+#   j.admin:
+#     firstname: James
+#     surname: Admin
+#     password: "{{ vault_user_password }}"
+#     path: "OU=IT,OU=Corporate,DC=esn,DC=local"
+#     description: "IT Administrator"
+#   svc_backup:
+#     firstname: Backup
+#     surname: Service
+#     password: "Backup2025!"
+#     path: "OU=ServiceAccounts,DC=esn,DC=local"
+#     spn: "backup/esn-hq-fs01.esn.local"
+
+ad_users: {}
