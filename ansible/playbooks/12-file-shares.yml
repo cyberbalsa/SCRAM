@@ -18,9 +18,11 @@
   vars:
     share_base_path: "C:\\Shares"
     fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
-    site_name: "HQ"
+    site_name: "corporate"
     timestamp_min_days: 30
     timestamp_max_days: 365
+    share_public_paths:
+      - "Public"
     smb_shares:
       - name: Corporate
         content_source: Corporate
@@ -51,19 +53,21 @@
   vars:
     share_base_path: "C:\\Shares"
     fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
-    site_name: "SF"
+    site_name: "seneca_falls"
     timestamp_min_days: 30
     timestamp_max_days: 365
+    share_public_paths:
+      - "PlantDocs"
     smb_shares:
-      - name: Operations
-        content_source: Operations
+      - name: PlantDocs
+        content_source: PlantDocs
         full_access: ["ESNOT\\Domain Admins"]
-        read_access: ["ESNOT\\Domain Users"]
+        read_access: ["ESNOT\\Domain Users", "Everyone"]
         randomize_timestamps: true
       - name: Engineering
         content_source: Engineering
-        full_access: ["ESNOT\\Domain Admins", "ESNOT\\Engineering"]
-        read_access: ["ESNOT\\Engineering"]
+        full_access: ["ESNOT\\Domain Admins"]
+        read_access: ["ESNOT\\Domain Users"]
         randomize_timestamps: true
   roles:
     - role: file_server
@@ -80,19 +84,16 @@
   vars:
     share_base_path: "C:\\Shares"
     fileshare_output: "{{ playbook_dir }}/../../fileshare_generator/output"
-    site_name: "MR"
+    site_name: "mohawk_ridge"
     timestamp_min_days: 30
     timestamp_max_days: 365
+    share_public_paths:
+      - "PlantDocs"
     smb_shares:
-      - name: Operations
-        content_source: Operations
+      - name: PlantDocs
+        content_source: PlantDocs
         full_access: ["ESNOT\\Domain Admins"]
-        read_access: ["ESNOT\\Domain Users"]
-        randomize_timestamps: true
-      - name: Engineering
-        content_source: Engineering
-        full_access: ["ESNOT\\Domain Admins", "ESNOT\\Engineering"]
-        read_access: ["ESNOT\\Engineering"]
+        read_access: ["ESNOT\\Domain Users", "Everyone"]
         randomize_timestamps: true
   roles:
     - role: file_server

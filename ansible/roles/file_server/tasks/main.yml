@@ -7,14 +7,34 @@
     state: directory
   loop: "{{ smb_shares }}"
 
-- name: Create SMB shares
-  ansible.windows.win_share:
-    name: "{{ item.name }}"
-    path: "{{ share_base_path }}\\{{ item.name }}"
-    full: "{{ item.full_access | default(['Domain Admins']) }}"
-    change: "{{ item.change_access | default([]) }}"
-    read: "{{ item.read_access | default(['Domain Users']) }}"
-    state: present
+- name: Create SMB shares with PowerShell
+  ansible.windows.win_shell: |
+    $shareName = "{{ item.name }}"
+    $sharePath = "{{ share_base_path }}\\{{ item.name }}"
+
+    # Remove existing share if present
+    if (Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue) {
+        Remove-SmbShare -Name $shareName -Force
+    }
+
+    # Create new share with Everyone full access (intentionally insecure for training)
+    New-SmbShare -Name $shareName -Path $sharePath -FullAccess "Everyone"
+
+    # Grant NTFS permissions
+    $acl = Get-Acl $sharePath
+    $acl.SetAccessRuleProtection($true, $false)  # Disable inheritance, remove inherited
+
+    # Add Everyone with Full Control (intentionally weak)
+    $rule = New-Object System.Security.AccessControl.FileSystemAccessRule("Everyone", "FullControl", "ContainerInherit,ObjectInherit", "None", "Allow")
+    $acl.AddAccessRule($rule)
+
+    # Add Domain Users with Full Control
+    try {
+        $rule = New-Object System.Security.AccessControl.FileSystemAccessRule("Domain Users", "FullControl", "ContainerInherit,ObjectInherit", "None", "Allow")
+        $acl.AddAccessRule($rule)
+    } catch { }
+
+    Set-Acl $sharePath $acl
   loop: "{{ smb_shares }}"
 
 - name: Copy generated documents to shares
@@ -26,7 +46,7 @@
 
 - name: Randomize file timestamps for realism
   ansible.windows.win_shell: |
-    $files = Get-ChildItem -Path "{{ share_base_path }}\\{{ item.name }}" -Recurse -File
+    $files = Get-ChildItem -Path "{{ share_base_path }}\\{{ item.name }}" -Recurse -File -ErrorAction SilentlyContinue
     foreach ($file in $files) {
         $daysAgo = Get-Random -Minimum {{ timestamp_min_days }} -Maximum {{ timestamp_max_days }}
         $newDate = (Get-Date).AddDays(-$daysAgo)
@@ -36,15 +56,9 @@
   loop: "{{ smb_shares }}"
   when: item.randomize_timestamps | default(true)
 
-- name: Set weak permissions on public paths (vulnerable by design)
-  ansible.windows.win_acl:
-    path: "{{ share_base_path }}\\{{ item }}"
-    user: "Everyone"
-    rights: Read
-    type: allow
-    state: present
-    inherit: ContainerInherit, ObjectInherit
-  loop: "{{ share_public_paths | default([]) }}"
-
-- name: Verify file server deployment
-  ansible.builtin.include_tasks: verify.yml
+- name: Verify shares exist
+  ansible.windows.win_shell: |
+    Get-SmbShare -Name "{{ item.name }}" | Select-Object Name, Path
+  loop: "{{ smb_shares }}"
+  register: share_verify
+  changed_when: false
