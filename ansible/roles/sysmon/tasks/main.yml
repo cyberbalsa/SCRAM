@@ -45,3 +45,6 @@
     name: Sysmon64
     start_mode: auto
     state: started
+
+- name: Verify Sysmon deployment
+  ansible.builtin.include_tasks: verify.yml

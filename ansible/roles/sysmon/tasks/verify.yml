@@ -1,0 +1,26 @@
+---
+# Verification tasks for sysmon role
+
+- name: Verify Sysmon service running
+  ansible.windows.win_service:
+    name: Sysmon64
+    state: started
+  check_mode: true
+  register: sysmon_check
+  failed_when: sysmon_check.changed
+
+- name: Verify Sysmon generating events
+  ansible.windows.win_powershell:
+    script: |
+      try {
+        $events = Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 10 -ErrorAction Stop
+        if ($events.Count -eq 0) {
+          throw "No Sysmon events found in log"
+        }
+        Write-Output "Sysmon generating events: $($events.Count) recent events found"
+      } catch [System.Exception] {
+        if ($_.Exception.Message -match "No events were found") {
+          throw "Sysmon log exists but contains no events"
+        }
+        throw "Cannot read Sysmon log: $_"
+      }
