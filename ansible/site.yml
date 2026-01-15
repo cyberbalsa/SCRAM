@@ -48,3 +48,7 @@
 - name: "Phase 12: File Shares"
   import_playbook: playbooks/12-file-shares.yml
   tags: [phase12, file-shares]
+
+- name: "Phase 13: Attack Simulation"
+  import_playbook: playbooks/20-attack-simulation.yml
+  tags: [phase13, attack-sim, redteam]
