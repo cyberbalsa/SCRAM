@@ -1,0 +1,22 @@
+---
+# Vulnerable ACL configurations
+# Rights: GenericAll, GenericWrite, WriteDacl, WriteOwner, WriteProperty
+# Extended: Ext-User-Force-Change-Password, Ext-Self-Self-Membership
+# Inheritance: None, All, Children, Descendents, SelfAndChildren
+
+# Example configurations:
+# vulnerable_acls:
+#   - for: j.helpdesk
+#     to: Domain Admins
+#     right: GenericAll
+#     inheritance: None
+#   - for: IT Staff
+#     to: "OU=Servers,DC=esn,DC=local"
+#     right: GenericWrite
+#     inheritance: All
+#   - for: s.accountant
+#     to: c.executive
+#     right: Ext-User-Force-Change-Password
+#     inheritance: None
+
+vulnerable_acls: []

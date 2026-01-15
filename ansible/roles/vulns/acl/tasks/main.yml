@@ -1,0 +1,85 @@
+---
+# ACL Rights reference:
+# GenericAll, GenericWrite, WriteDacl, WriteOwner, WriteProperty
+# Extended: Ext-User-Force-Change-Password, Ext-Self-Self-Membership, Ext-Write-Self-Membership
+
+- name: Apply vulnerable ACLs
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param (
+        [String]$For,
+        [String]$To,
+        [String]$Right,
+        [String]$Inheritance
+      )
+      Import-Module ActiveDirectory
+      Set-Location AD:
+
+      $aclValues = @('AccessSystemSecurity', 'CreateChild', 'Delete', 'DeleteChild', 'DeleteTree',
+                     'ExtendedRight', 'GenericAll', 'GenericExecute', 'GenericRead', 'GenericWrite',
+                     'ListChildren', 'ListObject', 'ReadControl', 'ReadProperty', 'Self',
+                     'Synchronize', 'WriteDacl', 'WriteOwner', 'WriteProperty')
+
+      $aclExtendValues = @('Ext-User-Force-Change-Password', 'Ext-Self-Self-Membership', 'Ext-Write-Self-Membership')
+
+      $aclExtendedValueRightGUID = @{
+        "Ext-User-Force-Change-Password" = @("ExtendedRight","00299570-246d-11d0-a768-00aa006e0529")
+        "Ext-Write-Self-Membership" = @("WriteProperty","bf9679c0-0de6-11d0-a285-00aa003049e2")
+        "Ext-Self-Self-Membership" = @("Self","bf9679c0-0de6-11d0-a285-00aa003049e2")
+      }
+
+      try {
+        # Get SID for the principal
+        if ($For.StartsWith("NT AUTHORITY")) {
+          $forSID = New-Object System.Security.Principal.NTAccount "$For"
+        } else {
+          $forSID = New-Object System.Security.Principal.SecurityIdentifier (Get-ADObject -Filter "SamAccountName -eq '$For'" -Properties objectSID).objectSID
+        }
+
+        # Get the target object
+        try {
+          $objAcl = Get-Acl -Path "$To" -ErrorAction Stop
+          $objOU = $To
+        } catch {
+          $toObj = Get-ADObject -Filter "SamAccountName -eq '$To'"
+          $objOU = $toObj.DistinguishedName
+          $objAcl = Get-Acl -Path "$objOU"
+        }
+
+        $type = [System.Security.AccessControl.AccessControlType]::Allow
+        $inheritanceType = [System.DirectoryServices.ActiveDirectorySecurityInheritance]$Inheritance
+
+        $Ansible.Changed = $false
+        if ($aclValues -contains $Right) {
+          $adRight = [System.DirectoryServices.ActiveDirectoryRights]$Right
+          $ace = New-Object System.DirectoryServices.ActiveDirectoryAccessRule $forSID,$adRight,$type,$inheritanceType
+        }
+        if ($aclExtendValues -contains $Right) {
+          $extendedRightGUID = $aclExtendedValueRightGUID[$Right][1]
+          $extright = $aclExtendedValueRightGUID[$Right][0]
+          $adRight = [System.DirectoryServices.ActiveDirectoryRights]$extright
+          $ace = New-Object System.DirectoryServices.ActiveDirectoryAccessRule $forSID,$extright,$type,$extendedRightGUID,$inheritanceType
+        }
+
+        if ($ace) {
+          $objAcl.AddAccessRule($ace)
+          Set-Acl -AclObject $objAcl -Path "$objOU"
+          $Ansible.Changed = $true
+        }
+      } catch {
+        Write-Error "Failed to set ACL: $_"
+        exit 1
+      }
+    parameters:
+      For: "{{ item.for }}"
+      To: "{{ item.to }}"
+      Right: "{{ item.right }}"
+      Inheritance: "{{ item.inheritance | default('None') }}"
+  loop: "{{ vulnerable_acls }}"
+  when: vulnerable_acls is defined
+  vars:
+    ansible_become: true
+    ansible_become_method: runas
+    ansible_become_user: "{{ domain_username }}"
+    ansible_become_password: "{{ domain_password }}"
