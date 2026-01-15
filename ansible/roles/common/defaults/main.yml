@@ -1,0 +1,5 @@
+---
+# Common role defaults
+
+# Timezone to set on all Windows hosts
+common_timezone: "Eastern Standard Time"
