@@ -6,7 +6,7 @@ Simulates primary cooling loop for turbine condenser.
 
 import time
 import random
-from pymodbus.client import ModbusTcpClient
+from pymodbus.client.sync import ModbusTcpClient
 from pymodbus.constants import Endian
 from pymodbus.payload import BinaryPayloadBuilder
 

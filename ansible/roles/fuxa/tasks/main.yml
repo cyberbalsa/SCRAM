@@ -31,7 +31,7 @@
 
 - name: Install FUXA via npm
   community.general.npm:
-    name: "@phrynaea/fuxa-server"
+    name: "@frangoteam/fuxa"
     global: true
     state: present
 
@@ -48,7 +48,7 @@
       Type=simple
       User=root
       WorkingDirectory={{ fuxa_install_dir }}
-      ExecStart=/usr/bin/fuxa-server -p {{ fuxa_port }} -d {{ fuxa_install_dir }}/data
+      ExecStart=/usr/lib/node_modules/@frangoteam/fuxa/main.js -p {{ fuxa_port }} -d {{ fuxa_install_dir }}/data
       Restart=always
       RestartSec=5
       Environment=NODE_ENV=production

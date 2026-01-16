@@ -29,6 +29,39 @@
     creates: "{{ openplc_install_dir }}/webserver/openplc.db"
   register: openplc_install
 
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv {{ openplc_install_dir }}/venv
+    creates: "{{ openplc_install_dir }}/venv/bin/python3"
+
+- name: Install Python dependencies in venv
+  ansible.builtin.pip:
+    name:
+      - flask>=3.0.0
+      - flask-login>=0.6.3
+      - flask-sqlalchemy>=3.1.0
+      - flask-jwt-extended>=4.7.0
+      - flask-wtf>=1.2.0
+      - python-dotenv
+      - pyserial
+      - pymodbus<3.0.0
+    virtualenv: "{{ openplc_install_dir }}/venv"
+    state: present
+
+- name: Patch credentials.py for Python 3.9 compatibility
+  ansible.builtin.lineinfile:
+    path: "{{ openplc_install_dir }}/webserver/credentials.py"
+    line: "from typing import Optional"
+    insertbefore: BOF
+  changed_when: false
+
+- name: Replace union type hints with Optional for Python 3.9
+  ansible.builtin.replace:
+    path: "{{ openplc_install_dir }}/webserver/credentials.py"
+    regexp: 'str \| None'
+    replace: 'Optional[str]'
+  changed_when: false
+
 - name: Create OpenPLC systemd service
   ansible.builtin.copy:
     dest: /etc/systemd/system/openplc.service
@@ -42,7 +75,7 @@
       Type=simple
       User=root
       WorkingDirectory={{ openplc_install_dir }}/webserver
-      ExecStart=/usr/bin/python3 {{ openplc_install_dir }}/webserver/webserver.py
+      ExecStart={{ openplc_install_dir }}/venv/bin/python3 {{ openplc_install_dir }}/webserver/webserver.py
       Restart=always
       RestartSec=5
 

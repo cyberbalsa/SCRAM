@@ -145,7 +145,7 @@ def generate_inventory(outputs):
         inventory["all"]["children"]["ot_plcs"]["hosts"][name] = {
             "ansible_host": info["floating_ip"],
             "internal_ip": info["internal_ip"],
-            "process_type": info.get("process_type", "cooling"),
+            "process_type": info.get("process", "cooling"),
             "ansible_user": "cyberrange",
             "ansible_connection": "ssh",
         }
