@@ -1,0 +1,3 @@
+---
+ot_simulation_dir: /opt/ot-simulation
+ot_process_type: "cooling"  # cooling, turbine, or radiation

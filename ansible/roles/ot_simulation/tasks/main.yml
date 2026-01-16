@@ -1,0 +1,45 @@
+---
+- name: Install pymodbus
+  ansible.builtin.pip:
+    name: pymodbus
+    state: present
+
+- name: Create OT simulation directory
+  ansible.builtin.file:
+    path: "{{ ot_simulation_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Copy simulation script
+  ansible.builtin.copy:
+    src: "{{ ot_process_type }}_sim.py"
+    dest: "{{ ot_simulation_dir }}/simulation.py"
+    mode: '0755'
+
+- name: Create simulation systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/ot-simulation.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=OT Process Simulation
+      After=network.target openplc.service
+      Requires=openplc.service
+
+      [Service]
+      Type=simple
+      User=root
+      WorkingDirectory={{ ot_simulation_dir }}
+      ExecStart=/usr/bin/python3 {{ ot_simulation_dir }}/simulation.py
+      Restart=always
+      RestartSec=10
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable and start simulation service
+  ansible.builtin.systemd:
+    name: ot-simulation
+    enabled: true
+    state: started
+    daemon_reload: true
