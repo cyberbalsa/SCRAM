@@ -1,0 +1,47 @@
+#cloud-config
+# OpenPLC Runtime Cloud-Init for Rocky Linux 9
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - git
+  - python3
+  - python3-pip
+  - gcc
+  - gcc-c++
+  - make
+  - cmake
+  - curl
+  - wget
+  - vim
+  - tmux
+
+users:
+  - name: cyberrange
+    gecos: Cyber Range User
+    groups: [wheel]
+    shell: /bin/bash
+    lock_passwd: false
+    sudo: ALL=(ALL) NOPASSWD:ALL
+
+write_files:
+  - path: /etc/motd
+    permissions: '0644'
+    content: |
+      =====================================
+       ESN OT Network - PLC Simulator
+       OpenPLC Runtime v3
+      =====================================
+
+runcmd:
+  - echo 'cyberrange:Cyberrange123!' | chpasswd
+  - sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - systemctl restart sshd
+  - timedatectl set-timezone America/New_York
+  - firewall-cmd --permanent --add-port=502/tcp
+  - firewall-cmd --permanent --add-port=8080/tcp
+  - firewall-cmd --reload
+  - echo "OpenPLC cloud-init complete" >> /var/log/cloud-init-output.log
+
+final_message: "OpenPLC VM ready after $UPTIME seconds"
