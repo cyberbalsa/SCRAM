@@ -1,0 +1,6 @@
+---
+- name: Restart OpenPLC
+  ansible.builtin.systemd:
+    name: openplc
+    state: restarted
+    daemon_reload: true
