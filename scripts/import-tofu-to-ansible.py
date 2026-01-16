@@ -49,10 +49,12 @@ def generate_inventory(outputs):
                         "mr_workstations": {"hosts": {}},
                     }
                 },
+                "ot_plcs": {"hosts": {}},
+                "ot_hmis": {"hosts": {}},
                 "defense": {"hosts": {}},
                 "redteam": {"hosts": {}},
                 "windows": {"children": {"esn_local": {}, "esn_ot_local": {}}},
-                "linux": {"children": {"defense": {}, "redteam": {}}},
+                "linux": {"children": {"defense": {}, "redteam": {}, "ot_plcs": {}, "ot_hmis": {}}},
             }
         }
     }
@@ -131,6 +133,27 @@ def generate_inventory(outputs):
     redteam = outputs.get("redteam_hosts", {}).get("value", {})
     for name, info in redteam.items():
         inventory["all"]["children"]["redteam"]["hosts"][name] = {
+            "ansible_host": info["floating_ip"],
+            "internal_ip": info["internal_ip"],
+            "ansible_user": "cyberrange",
+            "ansible_connection": "ssh",
+        }
+
+    # Process OT PLCs
+    ot_plcs = outputs.get("ot_plcs", {}).get("value", {})
+    for name, info in ot_plcs.items():
+        inventory["all"]["children"]["ot_plcs"]["hosts"][name] = {
+            "ansible_host": info["floating_ip"],
+            "internal_ip": info["internal_ip"],
+            "process_type": info.get("process_type", "cooling"),
+            "ansible_user": "cyberrange",
+            "ansible_connection": "ssh",
+        }
+
+    # Process OT HMIs
+    ot_hmis = outputs.get("ot_hmis", {}).get("value", {})
+    for name, info in ot_hmis.items():
+        inventory["all"]["children"]["ot_hmis"]["hosts"][name] = {
             "ansible_host": info["floating_ip"],
             "internal_ip": info["internal_ip"],
             "ansible_user": "cyberrange",
