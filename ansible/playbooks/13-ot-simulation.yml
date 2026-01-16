@@ -1,0 +1,60 @@
+---
+# Phase 13: OT Network Simulation Deployment
+# Deploys OpenPLC Runtime, FUXA HMI, process simulations, and Zeek ICS monitoring
+
+- name: Deploy OpenPLC Runtime to PLCs
+  hosts: ot_plcs
+  gather_facts: true
+  become: true
+  roles:
+    - role: openplc
+
+- name: Deploy Cooling Water Simulation to SF-PLC01
+  hosts: ESN-SF-PLC01
+  gather_facts: true
+  become: true
+  vars:
+    ot_process_type: cooling
+  roles:
+    - role: ot_simulation
+
+- name: Deploy Turbine Auxiliaries Simulation to SF-PLC02
+  hosts: ESN-SF-PLC02
+  gather_facts: true
+  become: true
+  vars:
+    ot_process_type: turbine
+  roles:
+    - role: ot_simulation
+
+- name: Deploy Radiation Monitoring Simulation to MR-PLC01
+  hosts: ESN-MR-PLC01
+  gather_facts: true
+  become: true
+  vars:
+    ot_process_type: radiation
+  roles:
+    - role: ot_simulation
+
+- name: Deploy FUXA HMI to HMI Servers
+  hosts: ot_hmis
+  gather_facts: true
+  become: true
+  roles:
+    - role: fuxa
+
+- name: Deploy Zeek ICS Monitoring
+  hosts: ESN-DEF-SIEM01
+  gather_facts: true
+  become: true
+  vars:
+    zeek_interface: eth0
+    ot_networks:
+      - 10.10.20.0/24
+      - 10.10.30.0/24
+    plc_addresses:
+      - 10.10.20.61
+      - 10.10.20.62
+      - 10.10.30.61
+  roles:
+    - role: zeek_ics
