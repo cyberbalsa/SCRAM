@@ -278,3 +278,138 @@ resource "openstack_compute_floatingip_associate_v2" "sf_ops01" {
   floating_ip = openstack_networking_floatingip_v2.sf_ops01.address
   instance_id = openstack_compute_instance_v2.sf_ops01.id
 }
+
+# =============================================================================
+# OT Simulation - PLCs and HMIs
+# =============================================================================
+
+# ESN-SF-PLC01 - Cooling Water System PLC
+resource "openstack_compute_instance_v2" "sf_plc01" {
+  name        = "ESN-SF-PLC01"
+  image_id    = data.openstack_images_image_v2.rocky9.id
+  flavor_name = var.linux_flavor
+  key_pair    = var.keypair
+  user_data   = file("${path.module}/cloud-init/rocky-openplc.yaml")
+
+  network {
+    uuid        = openstack_networking_network_v2.sf.id
+    fixed_ip_v4 = "10.10.20.61"
+  }
+
+  block_device {
+    uuid                  = data.openstack_images_image_v2.rocky9.id
+    source_type           = "image"
+    destination_type      = "volume"
+    volume_size           = var.linux_volume_size
+    boot_index            = 0
+    delete_on_termination = true
+  }
+
+  tags = [
+    "project:scram",
+    "environment:${var.environment}",
+    "managed_by:opentofu",
+    "site:seneca-falls",
+    "role:plc",
+    "os:rocky9",
+    "process:cooling"
+  ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
+}
+
+resource "openstack_networking_floatingip_v2" "sf_plc01" {
+  pool = var.external_network
+}
+
+resource "openstack_compute_floatingip_associate_v2" "sf_plc01" {
+  floating_ip = openstack_networking_floatingip_v2.sf_plc01.address
+  instance_id = openstack_compute_instance_v2.sf_plc01.id
+}
+
+# ESN-SF-PLC02 - Turbine Auxiliaries PLC
+resource "openstack_compute_instance_v2" "sf_plc02" {
+  name        = "ESN-SF-PLC02"
+  image_id    = data.openstack_images_image_v2.rocky9.id
+  flavor_name = var.linux_flavor
+  key_pair    = var.keypair
+  user_data   = file("${path.module}/cloud-init/rocky-openplc.yaml")
+
+  network {
+    uuid        = openstack_networking_network_v2.sf.id
+    fixed_ip_v4 = "10.10.20.62"
+  }
+
+  block_device {
+    uuid                  = data.openstack_images_image_v2.rocky9.id
+    source_type           = "image"
+    destination_type      = "volume"
+    volume_size           = var.linux_volume_size
+    boot_index            = 0
+    delete_on_termination = true
+  }
+
+  tags = [
+    "project:scram",
+    "environment:${var.environment}",
+    "managed_by:opentofu",
+    "site:seneca-falls",
+    "role:plc",
+    "os:rocky9",
+    "process:turbine"
+  ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
+}
+
+resource "openstack_networking_floatingip_v2" "sf_plc02" {
+  pool = var.external_network
+}
+
+resource "openstack_compute_floatingip_associate_v2" "sf_plc02" {
+  floating_ip = openstack_networking_floatingip_v2.sf_plc02.address
+  instance_id = openstack_compute_instance_v2.sf_plc02.id
+}
+
+# ESN-SF-HMI02 - FUXA HMI for Seneca Falls
+resource "openstack_compute_instance_v2" "sf_hmi02" {
+  name        = "ESN-SF-HMI02"
+  image_id    = data.openstack_images_image_v2.rocky9.id
+  flavor_name = var.linux_flavor
+  key_pair    = var.keypair
+  user_data   = file("${path.module}/cloud-init/rocky-fuxa.yaml")
+
+  network {
+    uuid        = openstack_networking_network_v2.sf.id
+    fixed_ip_v4 = "10.10.20.63"
+  }
+
+  block_device {
+    uuid                  = data.openstack_images_image_v2.rocky9.id
+    source_type           = "image"
+    destination_type      = "volume"
+    volume_size           = var.linux_volume_size
+    boot_index            = 0
+    delete_on_termination = true
+  }
+
+  tags = [
+    "project:scram",
+    "environment:${var.environment}",
+    "managed_by:opentofu",
+    "site:seneca-falls",
+    "role:hmi",
+    "os:rocky9"
+  ]
+
+  depends_on = [openstack_networking_router_interface_v2.sf]
+}
+
+resource "openstack_networking_floatingip_v2" "sf_hmi02" {
+  pool = var.external_network
+}
+
+resource "openstack_compute_floatingip_associate_v2" "sf_hmi02" {
+  floating_ip = openstack_networking_floatingip_v2.sf_hmi02.address
+  instance_id = openstack_compute_instance_v2.sf_hmi02.id
+}
