@@ -53,5 +53,14 @@
     state: started
     enabled: true
 
+- name: Deploy custom OT/ICS detection rules
+  ansible.builtin.copy:
+    src: ot_rules.xml
+    dest: /var/ossec/etc/rules/local_rules.xml
+    mode: '0640'
+    owner: wazuh
+    group: wazuh
+  notify: Restart Wazuh
+
 - name: Verify Wazuh server deployment
   ansible.builtin.include_tasks: verify.yml

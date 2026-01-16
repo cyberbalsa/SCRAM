@@ -1,0 +1,102 @@
+<!--
+  SCRAM OT/ICS Detection Rules for Wazuh
+  Monitors Zeek ICS logs for suspicious Modbus activity
+-->
+
+<group name="ics,modbus,ot,">
+
+  <!-- Base rule for Zeek Modbus logs -->
+  <rule id="100300" level="3">
+    <decoded_as>zeek-modbus</decoded_as>
+    <description>Zeek: Modbus communication detected</description>
+  </rule>
+
+  <!-- Modbus function codes -->
+  <rule id="100301" level="5">
+    <if_sid>100300</if_sid>
+    <field name="function_code">^(1|2|3|4)$</field>
+    <description>Zeek: Modbus read operation (FC $(function_code))</description>
+  </rule>
+
+  <rule id="100302" level="7">
+    <if_sid>100300</if_sid>
+    <field name="function_code">^(5|6|15|16)$</field>
+    <description>Zeek: Modbus write operation (FC $(function_code))</description>
+  </rule>
+
+  <!-- Zeek ICS Notices -->
+  <rule id="100310" level="10">
+    <decoded_as>zeek-notice</decoded_as>
+    <field name="note">ICS::Modbus_Unauthorized_Client</field>
+    <description>ICS ALERT: Unauthorized Modbus client detected</description>
+  </rule>
+
+  <rule id="100311" level="12">
+    <decoded_as>zeek-notice</decoded_as>
+    <field name="note">ICS::Modbus_Critical_Write</field>
+    <description>ICS ALERT: Critical register write detected</description>
+  </rule>
+
+  <rule id="100312" level="8">
+    <decoded_as>zeek-notice</decoded_as>
+    <field name="note">ICS::Modbus_Rapid_Polling</field>
+    <description>ICS ALERT: Rapid Modbus polling detected</description>
+  </rule>
+
+  <rule id="100313" level="9">
+    <decoded_as>zeek-notice</decoded_as>
+    <field name="note">ICS::Modbus_Function_Scan</field>
+    <description>ICS ALERT: Possible Modbus function code scan</description>
+  </rule>
+
+  <rule id="100314" level="8">
+    <decoded_as>zeek-notice</decoded_as>
+    <field name="note">ICS::Modbus_Coil_Write</field>
+    <description>ICS ALERT: Modbus coil write detected</description>
+  </rule>
+
+  <!-- Network connection rules for OT traffic -->
+  <rule id="100320" level="6">
+    <if_sid>5700</if_sid>
+    <dstport>502</dstport>
+    <description>Network: Connection to Modbus port 502</description>
+  </rule>
+
+  <rule id="100321" level="10">
+    <if_sid>100320</if_sid>
+    <srcip>!10.10.20.63|10.10.30.62</srcip>
+    <description>ICS ALERT: Unauthorized source connecting to Modbus port</description>
+  </rule>
+
+  <!-- Attack patterns -->
+  <rule id="100330" level="12" frequency="10" timeframe="60">
+    <if_matched_sid>100301</if_matched_sid>
+    <same_source_ip />
+    <description>ICS ATTACK: Modbus register enumeration detected</description>
+  </rule>
+
+  <rule id="100331" level="14" frequency="5" timeframe="30">
+    <if_matched_sid>100302</if_matched_sid>
+    <same_source_ip />
+    <description>ICS ATTACK: Multiple Modbus write operations detected</description>
+  </rule>
+
+  <rule id="100332" level="14">
+    <if_sid>100310,100311</if_sid>
+    <description>ICS ATTACK: Potential OT sabotage attempt</description>
+  </rule>
+
+  <!-- Process manipulation alerts -->
+  <rule id="100340" level="13">
+    <if_sid>100314</if_sid>
+    <field name="msg">pump|valve</field>
+    <description>ICS CRITICAL: Pump or valve control manipulation detected</description>
+  </rule>
+
+  <rule id="100341" level="15">
+    <if_sid>100314</if_sid>
+    <field name="msg">trip|shutdown|emergency</field>
+    <description>ICS CRITICAL: Emergency shutdown signal detected</description>
+  </rule>
+
+</group>
