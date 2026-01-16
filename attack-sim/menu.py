@@ -95,6 +95,11 @@ class AtomicAttacksScreen(Screen):
         "Privilege Escalation": [
             ("adcs_esc1", "T1649: ADCS ESC1", "Exploit vulnerable certificate template"),
         ],
+        "OT/ICS Attacks": [
+            ("modbus_enum", "T0846: Modbus Enumeration", "Discover PLCs via Modbus protocol"),
+            ("modbus_read", "T0861: Modbus Register Read", "Read process data from PLCs"),
+            ("modbus_write", "T0855: Modbus Register Write", "Write commands to PLC registers"),
+        ],
     }
 
     def compose(self) -> ComposeResult:
@@ -152,6 +157,12 @@ class KillChainScreen(Screen):
             "Certificate Heist",
             "ADCS ESC1 -> DA via certificate",
             "10-30 min",
+        ),
+        (
+            "ot_sabotage",
+            "OT Sabotage",
+            "IT Foothold -> OT Discovery -> PLC Manipulation",
+            "20-60 min",
         ),
     ]
 

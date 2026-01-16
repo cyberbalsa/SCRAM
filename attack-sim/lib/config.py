@@ -60,3 +60,11 @@ class Config:
         if not user:
             raise ValueError(f"Unknown user role: {role}")
         return (dom.name, user.username, user.password)
+
+    def get_ot_targets(self) -> list[dict]:
+        """Get list of OT/PLC targets for ICS attacks."""
+        ot_targets = []
+        for name, ip in self.targets.items():
+            if "PLC" in name.upper():
+                ot_targets.append({"name": name, "ip": ip})
+        return ot_targets
