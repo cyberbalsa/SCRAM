@@ -147,6 +147,55 @@ output "mr_hosts" {
 }
 
 # =============================================================================
+# OT Simulation Hosts
+# =============================================================================
+
+output "ot_plcs" {
+  description = "OT PLC simulation hosts"
+  value = {
+    "ESN-SF-PLC01" = {
+      internal_ip = "10.10.20.61"
+      floating_ip = openstack_networking_floatingip_v2.sf_plc01.address
+      role        = "plc"
+      process     = "cooling"
+      site        = "seneca-falls"
+    }
+    "ESN-SF-PLC02" = {
+      internal_ip = "10.10.20.62"
+      floating_ip = openstack_networking_floatingip_v2.sf_plc02.address
+      role        = "plc"
+      process     = "turbine"
+      site        = "seneca-falls"
+    }
+    "ESN-MR-PLC01" = {
+      internal_ip = "10.10.30.61"
+      floating_ip = openstack_networking_floatingip_v2.mr_plc01.address
+      role        = "plc"
+      process     = "radiation"
+      site        = "mohawk-ridge"
+    }
+  }
+}
+
+output "ot_hmis" {
+  description = "OT HMI hosts"
+  value = {
+    "ESN-SF-HMI02" = {
+      internal_ip = "10.10.20.63"
+      floating_ip = openstack_networking_floatingip_v2.sf_hmi02.address
+      role        = "hmi"
+      site        = "seneca-falls"
+    }
+    "ESN-MR-HMI02" = {
+      internal_ip = "10.10.30.62"
+      floating_ip = openstack_networking_floatingip_v2.mr_hmi02.address
+      role        = "hmi"
+      site        = "mohawk-ridge"
+    }
+  }
+}
+
+# =============================================================================
 # Defense Stack Hosts - 10.10.50.0/24
 # =============================================================================
 
