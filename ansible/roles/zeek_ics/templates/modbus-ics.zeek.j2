@@ -1,0 +1,135 @@
+##! ICS/SCADA Modbus Monitoring for SCRAM
+##! Generates alerts for suspicious Modbus activity
+
+module ICS;
+
+export {
+    redef enum Notice::Type += {
+        ## Unauthorized Modbus client
+        Modbus_Unauthorized_Client,
+        ## Write to critical register
+        Modbus_Critical_Write,
+        ## Rapid polling detected
+        Modbus_Rapid_Polling,
+        ## Function code scan
+        Modbus_Function_Scan,
+        ## Coil manipulation
+        Modbus_Coil_Write,
+    };
+
+    ## Known PLC addresses (authorized endpoints)
+    const plc_addresses: set[addr] = {
+{% for plc in plc_addresses %}
+        {{ plc }},
+{% endfor %}
+    } &redef;
+
+    ## Known HMI addresses (authorized clients)
+    const hmi_addresses: set[addr] = {
+        10.10.20.63,  # SF-HMI02
+        10.10.30.62,  # MR-HMI02
+    } &redef;
+
+    ## Threshold for rapid polling detection (requests per minute)
+    const rapid_poll_threshold = 120 &redef;
+}
+
+# Track Modbus request counts per source
+global modbus_request_count: table[addr] of count &default=0 &create_expire=1min;
+
+# Track function codes seen per source for scan detection
+global modbus_functions_seen: table[addr] of set[count] &create_expire=5min;
+
+event modbus_message(c: connection, headers: ModbusHeaders, is_orig: bool)
+    {
+    if ( ! is_orig )
+        return;
+
+    local src = c$id$orig_h;
+    local dst = c$id$resp_h;
+
+    # Check for unauthorized client
+    if ( dst in plc_addresses && src !in hmi_addresses )
+        {
+        NOTICE([
+            $note=Modbus_Unauthorized_Client,
+            $conn=c,
+            $msg=fmt("Unauthorized Modbus client %s accessing PLC %s", src, dst),
+            $identifier=cat(src, dst)
+        ]);
+        }
+
+    # Track request rate
+    ++modbus_request_count[src];
+    if ( modbus_request_count[src] > rapid_poll_threshold )
+        {
+        NOTICE([
+            $note=Modbus_Rapid_Polling,
+            $conn=c,
+            $msg=fmt("Rapid Modbus polling from %s: %d requests/min", src, modbus_request_count[src]),
+            $identifier=cat(src)
+        ]);
+        }
+
+    # Track function codes for scan detection
+    if ( src !in modbus_functions_seen )
+        modbus_functions_seen[src] = set();
+    add modbus_functions_seen[src][headers$function_code];
+
+    if ( |modbus_functions_seen[src]| > 10 )
+        {
+        NOTICE([
+            $note=Modbus_Function_Scan,
+            $conn=c,
+            $msg=fmt("Possible Modbus function scan from %s: %d unique function codes", src, |modbus_functions_seen[src]|),
+            $identifier=cat(src)
+        ]);
+        }
+    }
+
+event modbus_write_single_coil_request(c: connection, headers: ModbusHeaders, address: count, value: bool)
+    {
+    NOTICE([
+        $note=Modbus_Coil_Write,
+        $conn=c,
+        $msg=fmt("Coil write: %s -> %s, address=%d, value=%s", c$id$orig_h, c$id$resp_h, address, value),
+        $identifier=cat(c$id$orig_h, c$id$resp_h, address)
+    ]);
+    }
+
+event modbus_write_multiple_coils_request(c: connection, headers: ModbusHeaders, start_address: count, coils: ModbusCoils)
+    {
+    NOTICE([
+        $note=Modbus_Coil_Write,
+        $conn=c,
+        $msg=fmt("Multiple coil write: %s -> %s, start=%d", c$id$orig_h, c$id$resp_h, start_address),
+        $identifier=cat(c$id$orig_h, c$id$resp_h, start_address)
+    ]);
+    }
+
+event modbus_write_single_register_request(c: connection, headers: ModbusHeaders, address: count, value: count)
+    {
+    # Critical registers (setpoints, trip signals, etc.)
+    if ( address < 10 )
+        {
+        NOTICE([
+            $note=Modbus_Critical_Write,
+            $conn=c,
+            $msg=fmt("Critical register write: %s -> %s, address=%d, value=%d", c$id$orig_h, c$id$resp_h, address, value),
+            $identifier=cat(c$id$orig_h, c$id$resp_h, address)
+        ]);
+        }
+    }
+
+event modbus_write_multiple_registers_request(c: connection, headers: ModbusHeaders, start_address: count, registers: ModbusRegisters)
+    {
+    if ( start_address < 10 )
+        {
+        NOTICE([
+            $note=Modbus_Critical_Write,
+            $conn=c,
+            $msg=fmt("Critical registers write: %s -> %s, start=%d, count=%d", c$id$orig_h, c$id$resp_h, start_address, |registers|),
+            $identifier=cat(c$id$orig_h, c$id$resp_h, start_address)
+        ]);
+        }
+    }

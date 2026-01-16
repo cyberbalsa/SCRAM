@@ -1,0 +1,33 @@
+##! Local site policy configuration
+##! Customized for SCRAM OT network monitoring
+
+# Load standard scripts
+@load base/frameworks/notice
+@load base/protocols/conn
+@load protocols/conn/known-hosts
+@load protocols/conn/known-services
+
+# Load Modbus analyzer (built-in to Zeek)
+@load base/protocols/modbus
+
+# Load our custom ICS monitoring script
+@load ./modbus-ics.zeek
+
+# Log rotation settings
+redef Log::default_rotation_interval = 1hr;
+
+# Define OT networks as monitored
+{% for network in ot_networks %}
+redef Site::local_nets += { {{ network }} };
+{% endfor %}
+
+# Modbus-specific settings
+redef Modbus::log_mask = T;
+redef Modbus::log_read_coils = T;
+redef Modbus::log_read_discrete_inputs = T;
+redef Modbus::log_read_holding_registers = T;
+redef Modbus::log_read_input_registers = T;
+redef Modbus::log_write_single_coil = T;
+redef Modbus::log_write_single_register = T;
+redef Modbus::log_write_multiple_coils = T;
+redef Modbus::log_write_multiple_registers = T;

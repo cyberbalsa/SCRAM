@@ -1,0 +1,124 @@
+---
+- name: Install Zeek dependencies
+  ansible.builtin.dnf:
+    name:
+      - cmake
+      - make
+      - gcc
+      - gcc-c++
+      - flex
+      - bison
+      - libpcap-devel
+      - openssl-devel
+      - python3
+      - python3-devel
+      - swig
+      - zlib-devel
+    state: present
+
+- name: Check if Zeek is installed
+  ansible.builtin.stat:
+    path: "{{ zeek_install_dir }}/bin/zeek"
+  register: zeek_binary
+
+- name: Download Zeek source
+  ansible.builtin.get_url:
+    url: https://download.zeek.org/zeek-6.0.3.tar.gz
+    dest: /tmp/zeek-6.0.3.tar.gz
+    mode: '0644'
+  when: not zeek_binary.stat.exists
+
+- name: Extract Zeek source
+  ansible.builtin.unarchive:
+    src: /tmp/zeek-6.0.3.tar.gz
+    dest: /tmp
+    remote_src: true
+  when: not zeek_binary.stat.exists
+
+- name: Configure Zeek build
+  ansible.builtin.command:
+    cmd: ./configure --prefix={{ zeek_install_dir }}
+    chdir: /tmp/zeek-6.0.3
+    creates: /tmp/zeek-6.0.3/build/Makefile
+  when: not zeek_binary.stat.exists
+
+- name: Build Zeek
+  ansible.builtin.command:
+    cmd: make -j{{ ansible_processor_vcpus }}
+    chdir: /tmp/zeek-6.0.3
+  when: not zeek_binary.stat.exists
+  async: 3600
+  poll: 60
+
+- name: Install Zeek
+  ansible.builtin.command:
+    cmd: make install
+    chdir: /tmp/zeek-6.0.3
+  when: not zeek_binary.stat.exists
+
+- name: Add Zeek to PATH
+  ansible.builtin.copy:
+    dest: /etc/profile.d/zeek.sh
+    mode: '0644'
+    content: |
+      export PATH=$PATH:{{ zeek_install_dir }}/bin
+
+- name: Create Zeek log directory
+  ansible.builtin.file:
+    path: "{{ zeek_log_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy local.zeek configuration
+  ansible.builtin.template:
+    src: local.zeek.j2
+    dest: "{{ zeek_install_dir }}/share/zeek/site/local.zeek"
+    mode: '0644'
+  notify: Restart zeek
+
+- name: Deploy modbus-ics.zeek script
+  ansible.builtin.template:
+    src: modbus-ics.zeek.j2
+    dest: "{{ zeek_install_dir }}/share/zeek/site/modbus-ics.zeek"
+    mode: '0644'
+  notify: Restart zeek
+
+- name: Deploy node.cfg
+  ansible.builtin.template:
+    src: node.cfg.j2
+    dest: "{{ zeek_install_dir }}/etc/node.cfg"
+    mode: '0644'
+  notify: Restart zeek
+
+- name: Deploy networks.cfg
+  ansible.builtin.template:
+    src: networks.cfg.j2
+    dest: "{{ zeek_install_dir }}/etc/networks.cfg"
+    mode: '0644'
+  notify: Restart zeek
+
+- name: Create Zeek systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/zeek.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Zeek Network Security Monitor
+      After=network.target
+
+      [Service]
+      Type=forking
+      ExecStart={{ zeek_install_dir }}/bin/zeekctl deploy
+      ExecStop={{ zeek_install_dir }}/bin/zeekctl stop
+      Restart=on-failure
+      RestartSec=30
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable and start Zeek
+  ansible.builtin.systemd:
+    name: zeek
+    enabled: true
+    state: started
+    daemon_reload: true

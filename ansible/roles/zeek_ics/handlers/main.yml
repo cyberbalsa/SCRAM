@@ -1,0 +1,5 @@
+---
+- name: Restart zeek
+  ansible.builtin.systemd:
+    name: zeek
+    state: restarted

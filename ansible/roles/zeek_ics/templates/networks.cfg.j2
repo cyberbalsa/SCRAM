@@ -1,0 +1,8 @@
+# Zeek network configuration for SCRAM
+# Define local networks for Zeek to monitor
+
+{% for network in ot_networks %}
+{{ network }}    OT Network
+{% endfor %}
+10.10.10.0/24    Corporate HQ
+10.10.50.0/24    Defense Stack

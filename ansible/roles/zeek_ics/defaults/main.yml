@@ -1,0 +1,18 @@
+---
+zeek_install_dir: /opt/zeek
+zeek_log_dir: /var/log/zeek
+zeek_interface: eth0
+
+# OT network subnets to monitor
+ot_networks:
+  - 10.10.20.0/24  # Seneca Falls
+  - 10.10.30.0/24  # Mohawk Ridge
+
+# PLC addresses for targeted monitoring
+plc_addresses:
+  - 10.10.20.61  # SF-PLC01 (Cooling)
+  - 10.10.20.62  # SF-PLC02 (Turbine)
+  - 10.10.30.61  # MR-PLC01 (Radiation)
+
+# Modbus monitoring settings
+modbus_port: 502
