@@ -1,0 +1,42 @@
+#cloud-config
+# FUXA HMI Cloud-Init for Rocky Linux 9
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - git
+  - curl
+  - wget
+  - vim
+  - tmux
+
+users:
+  - name: cyberrange
+    gecos: Cyber Range User
+    groups: [wheel]
+    shell: /bin/bash
+    lock_passwd: false
+    sudo: ALL=(ALL) NOPASSWD:ALL
+
+write_files:
+  - path: /etc/motd
+    permissions: '0644'
+    content: |
+      =====================================
+       ESN OT Network - HMI Station
+       FUXA SCADA/HMI
+      =====================================
+
+runcmd:
+  - echo 'cyberrange:Cyberrange123!' | chpasswd
+  - sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - systemctl restart sshd
+  - timedatectl set-timezone America/New_York
+  - curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+  - dnf install -y nodejs
+  - firewall-cmd --permanent --add-port=1881/tcp
+  - firewall-cmd --reload
+  - echo "FUXA cloud-init complete" >> /var/log/cloud-init-output.log
+
+final_message: "FUXA HMI VM ready after $UPTIME seconds"
