@@ -1,0 +1,65 @@
+---
+- name: Check if Node.js is installed
+  ansible.builtin.command: node --version
+  register: node_check
+  failed_when: false
+  changed_when: false
+
+- name: Install Node.js 20.x repository
+  ansible.builtin.shell: |
+    curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+  args:
+    creates: /etc/yum.repos.d/nodesource-el9.repo
+  when: node_check.rc != 0
+
+- name: Install Node.js
+  ansible.builtin.dnf:
+    name: nodejs
+    state: present
+
+- name: Create FUXA directory
+  ansible.builtin.file:
+    path: "{{ fuxa_install_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Install FUXA via npm
+  community.general.npm:
+    name: "@phrynaea/fuxa-server"
+    global: true
+    state: present
+
+- name: Create FUXA systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/fuxa.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=FUXA SCADA/HMI Server
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=root
+      WorkingDirectory={{ fuxa_install_dir }}
+      ExecStart=/usr/bin/fuxa-server -p {{ fuxa_port }} -d {{ fuxa_install_dir }}/data
+      Restart=always
+      RestartSec=5
+      Environment=NODE_ENV=production
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart FUXA
+
+- name: Create FUXA data directory
+  ansible.builtin.file:
+    path: "{{ fuxa_install_dir }}/data"
+    state: directory
+    mode: '0755'
+
+- name: Enable and start FUXA service
+  ansible.builtin.systemd:
+    name: fuxa
+    enabled: true
+    state: started
+    daemon_reload: true

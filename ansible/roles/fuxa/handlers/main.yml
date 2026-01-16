@@ -1,0 +1,6 @@
+---
+- name: Restart FUXA
+  ansible.builtin.systemd:
+    name: fuxa
+    state: restarted
+    daemon_reload: true

@@ -1,0 +1,5 @@
+---
+fuxa_install_dir: /opt/fuxa
+fuxa_port: 1881
+fuxa_user: admin
+fuxa_password: admin
