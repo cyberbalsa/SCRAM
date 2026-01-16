@@ -5,9 +5,15 @@
   failed_when: false
   changed_when: false
 
+- name: Download Node.js 20.x setup script
+  ansible.builtin.get_url:
+    url: https://rpm.nodesource.com/setup_20.x
+    dest: /tmp/setup_nodejs.sh
+    mode: '0755'
+  when: node_check.rc != 0
+
 - name: Install Node.js 20.x repository
-  ansible.builtin.shell: |
-    curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+  ansible.builtin.command: bash /tmp/setup_nodejs.sh
   args:
     creates: /etc/yum.repos.d/nodesource-el9.repo
   when: node_check.rc != 0

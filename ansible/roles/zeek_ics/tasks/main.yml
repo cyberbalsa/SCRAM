@@ -42,18 +42,20 @@
     creates: /tmp/zeek-6.0.3/build/Makefile
   when: not zeek_binary.stat.exists
 
-- name: Build Zeek
+- name: Build Zeek  # noqa: no-changed-when
   ansible.builtin.command:
     cmd: make -j{{ ansible_processor_vcpus }}
     chdir: /tmp/zeek-6.0.3
+    creates: /tmp/zeek-6.0.3/build/src/zeek
   when: not zeek_binary.stat.exists
   async: 3600
   poll: 60
 
-- name: Install Zeek
+- name: Install Zeek  # noqa: no-changed-when
   ansible.builtin.command:
     cmd: make install
     chdir: /tmp/zeek-6.0.3
+    creates: "{{ zeek_install_dir }}/bin/zeek"
   when: not zeek_binary.stat.exists
 
 - name: Add Zeek to PATH
