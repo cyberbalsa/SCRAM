@@ -278,3 +278,94 @@ resource "openstack_compute_floatingip_associate_v2" "mr_ops01" {
   floating_ip = openstack_networking_floatingip_v2.mr_ops01.address
   instance_id = openstack_compute_instance_v2.mr_ops01.id
 }
+
+# =============================================================================
+# OT Simulation - PLCs and HMIs
+# =============================================================================
+
+# ESN-MR-PLC01 - Radiation Monitoring PLC
+resource "openstack_compute_instance_v2" "mr_plc01" {
+  name        = "ESN-MR-PLC01"
+  image_id    = data.openstack_images_image_v2.rocky9.id
+  flavor_name = var.linux_flavor
+  key_pair    = var.keypair
+  user_data   = file("${path.module}/cloud-init/rocky-openplc.yaml")
+
+  network {
+    uuid        = openstack_networking_network_v2.mr.id
+    fixed_ip_v4 = "10.10.30.61"
+  }
+
+  block_device {
+    uuid                  = data.openstack_images_image_v2.rocky9.id
+    source_type           = "image"
+    destination_type      = "volume"
+    volume_size           = var.linux_volume_size
+    boot_index            = 0
+    delete_on_termination = true
+  }
+
+  tags = [
+    "project:scram",
+    "environment:${var.environment}",
+    "managed_by:opentofu",
+    "site:mohawk-ridge",
+    "role:plc",
+    "os:rocky9",
+    "process:radiation"
+  ]
+
+  depends_on = [openstack_networking_router_interface_v2.mr]
+}
+
+resource "openstack_networking_floatingip_v2" "mr_plc01" {
+  pool = var.external_network
+}
+
+resource "openstack_compute_floatingip_associate_v2" "mr_plc01" {
+  floating_ip = openstack_networking_floatingip_v2.mr_plc01.address
+  instance_id = openstack_compute_instance_v2.mr_plc01.id
+}
+
+# ESN-MR-HMI02 - FUXA HMI for Mohawk Ridge
+resource "openstack_compute_instance_v2" "mr_hmi02" {
+  name        = "ESN-MR-HMI02"
+  image_id    = data.openstack_images_image_v2.rocky9.id
+  flavor_name = var.linux_flavor
+  key_pair    = var.keypair
+  user_data   = file("${path.module}/cloud-init/rocky-fuxa.yaml")
+
+  network {
+    uuid        = openstack_networking_network_v2.mr.id
+    fixed_ip_v4 = "10.10.30.62"
+  }
+
+  block_device {
+    uuid                  = data.openstack_images_image_v2.rocky9.id
+    source_type           = "image"
+    destination_type      = "volume"
+    volume_size           = var.linux_volume_size
+    boot_index            = 0
+    delete_on_termination = true
+  }
+
+  tags = [
+    "project:scram",
+    "environment:${var.environment}",
+    "managed_by:opentofu",
+    "site:mohawk-ridge",
+    "role:hmi",
+    "os:rocky9"
+  ]
+
+  depends_on = [openstack_networking_router_interface_v2.mr]
+}
+
+resource "openstack_networking_floatingip_v2" "mr_hmi02" {
+  pool = var.external_network
+}
+
+resource "openstack_compute_floatingip_associate_v2" "mr_hmi02" {
+  floating_ip = openstack_networking_floatingip_v2.mr_hmi02.address
+  instance_id = openstack_compute_instance_v2.mr_hmi02.id
+}
